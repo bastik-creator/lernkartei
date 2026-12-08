@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernkartei LF 2 + LF 4</title>
+<meta name="claude:search" content="Lernkartei-App zur Vorbereitung auf eine schriftliche Prüfung in der Erzieherausbildung. Man beantwortet Karteikarten zuerst frei, deckt dann die Musterantwort auf, hakt Kernpunkte ab und die Karte wandert nach dem Leitner-System durch fünf Fächer. Dazu kommen Prüfungsfälle mit Erwartungshorizont, Erklärungen der Operatoren und ein Schema für Handlungsstrategien zu Konflikten unter Kindern und Sprachentwicklung von 2 bis 4 Jahren. Sieht aus wie ein Karteikasten mit farbigen Karten, ähnlich Anki.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lernkartei">
+<meta name="theme-color" content="#1d4cba">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, ermutigend – ein Lernwerkzeug, kein Werbeblatt
+   IDEA: ein Karteikasten mit Reitern; jede Karte wandert von Fach zu Fach
+   PICTURE: der Kasten selbst mit sechs Fächern, die Kartenstapel zeigen den Lernstand
+   COLOUR and TYPE: weißer Grund, tiefes Blau als Band, Reiterfarben je Thema; Archivo + Atkinson Hyperlegible
+   LAYOUT: Kopfzeile mit Navigation, Ansichten per #hash, eine ruhige Spalte zum Lernen */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#0e1116);--ink:light-dark(#14171f,#eef0f4);--mut:light-dark(#596070,#a4aab7);--line:light-dark(#e2e3e8,#272c37);--card:light-dark(#fff,#171b24);--soft:light-dark(#f1f2f5,#1d222c);--band:light-dark(#1d4cba,#152d68);--k:#df463c;--s:#2b63d9;--q:#c58800;--p:light-dark(#3b3f4c,#9aa0ae);--h:#c0379a;--ok:light-dark(#1d7f4e,#4cc68a);--hi:light-dark(#fff1a8,#4a4110)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(22px,3vw,30px);font-weight:800}h3{font-size:18px;font-weight:600}
+a{color:inherit}.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}.band{padding:clamp(24px,4vw,56px) 0}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}.btn.ghost{border-color:var(--line)}.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+textarea,input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+kbd{font:12px/1 system-ui;border:1px solid currentColor;border-radius:4px;padding:2px 4px;opacity:.6;margin-left:6px}
+.muted{color:var(--mut)}.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;min-height:60px}
+.brand{font:800 17px Archivo,sans-serif;white-space:nowrap;text-decoration:none}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0}.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:700;font-size:15px;color:var(--mut)}
+.nav a.on{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.top .wrap{flex-wrap:wrap;gap:0;padding-top:8px}.brand{width:100%}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#start">Lernkartei LF 2 + LF 4</a>
+  <nav class="nav" aria-label="Bereiche">
+    <a href="#start">Start</a><a href="#lernen">Abfragen</a><a href="#operatoren">Operatoren</a><a href="#faelle">Prüfungsfälle</a><a href="#strategie">Handlungsstrategie</a><a href="#ablauf">Prüfungsablauf</a>
+  </nav>
+</div></header>
+
+<style>
+.banner{background:var(--hi);padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:700;text-align:center}
+.banner .btn{min-height:40px;padding:6px 14px}
+</style>
+<div id="banner" class="banner" role="status" hidden></div>
+<main>
+<!-- ============ START ============ -->
+<style>
+.hero{background:var(--band);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{margin-bottom:.25em}.hero .lead{font-size:18px;opacity:.92;max-width:34em}
+.meter{margin:18px 0 8px;height:16px;border-radius:9px;background:rgba(255,255,255,.18);position:relative;overflow:visible}
+.meter i{display:block;height:100%;border-radius:9px;background:#fff;transition:width .6s}
+.meter b{position:absolute;top:-6px;bottom:-6px;width:3px;background:#ffd84d;border-radius:2px}
+.meter-l{display:flex;justify-content:space-between;font-size:14px;opacity:.9;gap:8px;flex-wrap:wrap}
+.today{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.today div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;min-width:110px}
+.today strong{display:block;font:800 28px Archivo,sans-serif}
+.hero .btn.pri{background:#fff;color:#14171f;border-color:#fff;font-size:18px;padding:12px 22px}
+.exam{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;flex-wrap:wrap}
+.exam input{width:auto;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3);color-scheme:dark;padding:6px 10px}
+/* Karteikasten */
+.kasten{position:relative;padding:18px 18px 0;border-radius:18px;background:linear-gradient(#f3f4f7,#dfe2e8);box-shadow:0 18px 40px rgba(0,0,0,.28);color:#14171f}
+.faecher{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;height:250px}
+.fach{display:flex;flex-direction:column-reverse;align-items:center;height:100%;position:relative;overflow:hidden}
+.fach .stack{display:flex;flex-direction:column-reverse;width:100%;gap:2px;padding-bottom:6px}
+.mc{height:9px;border-radius:2px 2px 0 0;background:#fff;border-top:4px solid var(--dc);box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.fach .n{font:800 22px Archivo,sans-serif;margin-bottom:4px}
+.front{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:#c9ced8;margin:0 -18px;padding:10px 18px 14px;border-radius:0 0 18px 18px;border-top:3px solid #b3b9c5}
+.front span{font-size:13px;font-weight:700;text-align:center;line-height:1.2}
+.front em{display:block;font-style:normal;font-weight:400;font-size:12px;opacity:.75}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;opacity:.95}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--dc);margin-right:5px;vertical-align:-1px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.faecher{height:190px}}
+@media(max-width:420px){.front span{font-size:11px}.front em{display:none}.fach .n{font-size:18px}}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.deckrow{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr) 4.2em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.deckrow .bar{height:12px;background:var(--soft);border-radius:7px;overflow:hidden}.deckrow .bar i{display:block;height:100%;background:var(--dc);border-radius:7px}
+.deckrow b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.deckrow a{font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px}.deckrow a::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--dc)}
+@media(max-width:480px){.deckrow{grid-template-columns:minmax(0,1fr) 3.6em}.deckrow .bar{grid-column:1/-1;grid-row:2}}
+.act{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:120px;margin-top:10px}
+.act div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mut)}
+.act i{display:block;width:70%;background:var(--s);border-radius:6px 6px 2px 2px;min-height:3px}
+.act b{color:var(--ink);font-size:13px}
+.plan{list-style:none;padding:0;margin:0}.plan li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.plan li.now{background:var(--hi);border-radius:10px;padding-inline:10px}
+.plan time{font-weight:700;white-space:nowrap}
+.note{background:var(--soft);border-radius:14px;padding:16px 18px}
+</style>
+<section id="v-start" class="view">
+  <div class="hero band"><div class="wrap">
+    <div>
+      <h1 id="h-title">Noch ein paar Tage bis zur Prüfung</h1>
+      <p class="lead" id="h-lead">Konflikte (LF 2), Sprache bei 2- bis 4-Jährigen (LF 4), Querschnittsaufgaben, Operatoren und Handlungsstrategie – abgefragt wie in der Prüfung.</p>
+      <div class="meter" aria-hidden="true"><i id="m-fill" style="width:0"></i><b style="left:80%"></b></div>
+      <div class="meter-l"><span id="m-txt">Wissensstand 0 %</span><span>gelbe Marke: 80 % sicher abrufbar</span></div>
+      <div class="today">
+        <div><strong id="t-due">0</strong>fällig heute</div>
+        <div><strong id="t-new">0</strong>neue Karten heute</div>
+        <div><strong id="t-done">0</strong>heute geübt</div>
+      </div>
+      <a class="btn pri" href="#lernen" id="go">Abfrage starten</a>
+      <div class="exam"><label for="examdate">Prüfungstermin</label><input type="date" id="examdate"><span id="sync" class="small">Fortschritt wird auf diesem Gerät gespeichert</span></div>
+      <p class="small" id="bkhint" hidden style="margin:10px 0 0"></p>
+    </div>
+    <div>
+      <div class="kasten" role="img" aria-label="Karteikasten mit sechs Fächern, die zeigen, wie viele Karten in welchem Fach liegen">
+        <div class="faecher" id="faecher"></div>
+        <div class="front"><span>Neu<em>noch nie</em></span><span>Fach 1<em>gleich nochmal</em></span><span>Fach 2<em>morgen</em></span><span>Fach 3<em>in 2 Tagen</em></span><span>Fach 4<em>in 3 Tagen</em></span><span>Fach 5<em>sitzt</em></span></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap grid2">
+    <div>
+      <h2>Stand nach Themen</h2>
+      <div id="decks"></div>
+      <p class="small muted" style="margin-top:12px">Wissensstand = wie weit deine Karten im Kasten gewandert sind (Fach 4 und 5 zählen voll). Das misst, wie sicher du abrufst. Eine Note sagt es nicht voraus: Dafür zählen in der Prüfung vor allem Fallbezug und Begründung, also die Prüfungsfälle mitüben.</p>
+      <h2 style="margin-top:32px">Letzte 7 Tage</h2>
+      <div class="act" id="act"></div>
+    </div>
+    <div>
+      <h2>Lernplan bis zur Prüfung</h2>
+      <ol class="plan" id="plan"></ol>
+      <div class="note" style="margin-top:20px">
+        <h3>So lernt die App</h3>
+        <p class="small">Du rufst Wissen erst selbst ab und schaust dann nach. Abrufen festigt stärker als erneutes Lesen (Testeffekt). Karten, die sitzen, kommen seltener, unsichere öfter: Verteiltes Wiederholen hält länger als Pauken am Stück. Themen werden gemischt, damit du wie in der Prüfung umschalten musst. Übersichtsarbeiten wie Dunlosky u. a. (2013) bewerten Üben mit Tests und verteiltes Lernen als die wirksamsten Lerntechniken.</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ ABFRAGEN ============ -->
+<style>
+.learn{max-width:820px;margin:0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--dc,var(--ink));background:var(--dc,var(--ink));color:#fff}
+.lbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 18px}
+.lbar select{width:auto}
+.qc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 18px 18px 18px;padding:26px clamp(16px,3vw,32px) 24px;box-shadow:0 10px 30px rgba(10,20,40,.08);margin-top:22px}
+.qc .reiter{position:absolute;top:-20px;left:-1px;background:var(--dc);color:#fff;font-weight:700;font-size:13px;padding:4px 14px 6px;border-radius:10px 10px 0 0}
+.qmeta{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:10px}
+.qq{font-size:clamp(21px,2.6vw,26px);margin-bottom:16px}
+.lbl{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.back{margin-top:22px;border-top:2px dashed var(--line);padding-top:18px}
+.ans{padding-left:1.2em;margin:0 0 18px}.ans li{margin:6px 0}
+.kp{display:grid;gap:6px;margin:8px 0 16px}
+.kp label{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--soft);cursor:pointer}
+.kp input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate button{font:inherit;font-weight:700;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.rate button.sug{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.rate [data-g="0"]{border-bottom:5px solid var(--k)}.rate [data-g="1"]{border-bottom:5px solid var(--q)}.rate [data-g="2"]{border-bottom:5px solid var(--ok)}
+@media(max-width:480px){.rate kbd{display:none}}
+.empty{text-align:center;padding:40px 10px}
+.prog{height:6px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ok)}
+</style>
+<section id="v-lernen" class="view" hidden>
+  <div class="band"><div class="wrap learn">
+    <h1>Abfragen</h1>
+    <div class="chips" id="dchips" role="group" aria-label="Thema wählen"></div>
+    <div class="lbar">
+      <label for="mode" class="small"><b>Modus</b></label>
+      <select id="mode">
+        <option value="tag">Tagesziel: fällige + neue Karten</option>
+        <option value="schwach">Schwächen üben (Fach 1–2)</option>
+        <option value="mix">Alles gemischt</option>
+      </select>
+      <span class="small muted" id="sessinfo"></span>
+    </div>
+    <div class="prog"><i id="sessprog" style="width:0"></i></div>
+    <div id="qbox"></div>
+    <p class="small muted" style="margin-top:18px">Tipp: Antworte so, wie du es in der Prüfung schreiben würdest – mit Fachbegriff und Autor. Laut sprechen zählt auch. Tastatur: Leertaste deckt auf, 1–3 bewertet, Strg+Enter deckt aus dem Textfeld auf.</p>
+  </div></div>
+</section>
+
+<!-- ============ OPERATOREN ============ -->
+<style>
+.afbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 28px}
+.afbs div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.afbs b{font:800 20px Archivo,sans-serif;display:block}
+@media(max-width:760px){.afbs{grid-template-columns:minmax(0,1fr)}}
+.build{counter-reset:s;list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.build li{counter-increment:s;background:var(--soft);border-radius:14px;padding:14px 16px 14px 52px;position:relative}
+.build li::before{content:counter(s);position:absolute;left:14px;top:12px;font:800 24px Archivo,sans-serif;color:var(--s)}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.op{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.op h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:21px}
+.op h3 span{font:700 13px "Atkinson Hyperlegible",sans-serif;padding:3px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.op ol{padding-left:1.2em;margin:8px 0}.op li{margin:3px 0}
+.op .ex{font-size:14.5px;border-left:3px solid var(--s);padding-left:10px;margin-top:10px}
+.op .say{font-size:14.5px;color:var(--mut)}
+.opbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.opbar input{max-width:280px}
+</style>
+<section id="v-operatoren" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <h1>Operatoren und Aufgabenaufbau</h1>
+    <p style="max-width:44em">Der Operator ist das Verb am Anfang der Aufgabe. Er sagt dir, was du tun sollst und wie viel. Wer „beschreiben“ mit „beurteilen“ verwechselt, verliert Punkte, auch wenn das Wissen stimmt. Die Definitionen und Schrittfolgen richten sich nach der Operatoren-Broschüre des Landesamts für Schule und Bildung Sachsen für die berufliche Bildung.</p>
+    <h2>Die drei Anforderungsbereiche</h2>
+    <div class="afbs">
+      <div><b>AFB I · Wiedergeben</b>Gelerntes Wissen wiedergeben: Begriffe, Fakten, Modelle, geübte Verfahren.</div>
+      <div><b>AFB II · Anwenden</b>Wissen auf den Fall übertragen: mit Theorie erklären, analysieren, vergleichen.</div>
+      <div><b>AFB III · Lösen und Werten</b>Eigene Lösungen entwickeln und planen, begründet urteilen, reflektieren. Hier liegen die meisten Punkte für eine gute Note.</div>
+    </div>
+    <h2>So baust du jede Antwort auf</h2>
+    <ol class="build">
+      <li><b>Markieren:</b> Operator einkreisen, Gegenstand unterstreichen, Teilfragen nummerieren.</li>
+      <li><b>Umfang klären:</b> AFB und Punkte ansehen. Nennen = Stichpunkte, entwickeln = mehrere begründete Absätze.</li>
+      <li><b>Gliedern:</b> 3–6 Stichpunkte am Rand, bevor du schreibst.</li>
+      <li><b>Theorie:</b> Fachbegriff, Modell und Autor korrekt nennen und kurz erklären.</li>
+      <li><b>Fallbezug:</b> mit Namen, Alter, Verhalten und Zitaten aus der Situation belegen.</li>
+      <li><b>Folgerung:</b> Was heißt das für das pädagogische Handeln? Bei AFB III klares Urteil oder konkrete Maßnahme.</li>
+      <li><b>Kontrolle:</b> Operator erfüllt? Alle Teilfragen? Querschnittsaufgabe sinnvoll eingebaut?</li>
+    </ol>
+    <p class="note" style="margin-bottom:28px"><b>Merkhilfe für jeden Absatz:</b> Theorie – Erklärung – Fallbezug – Folgerung. Beispiel: „Nach Erikson befinden sich Kinder mit zwei bis drei Jahren im Konflikt Autonomie vs. Scham und Zweifel (Theorie). Sie wollen selbst bestimmen und ihren Willen durchsetzen (Erklärung). Emil (2;8) hält den Bagger fest und ruft ‚Nein!‘ (Fallbezug). Die Fachkraft sollte ihm daher Wahlmöglichkeiten lassen, statt die Lösung vorzugeben (Folgerung).“</p>
+    <h2>Alle Operatoren</h2>
+    <div class="opbar">
+      <div class="chips" id="afbchips" role="group" aria-label="Anforderungsbereich filtern" style="margin:0"></div>
+      <input type="search" id="opsearch" placeholder="Operator suchen …" aria-label="Operator suchen">
+    </div>
+    <div class="opgrid" id="opgrid"></div>
+    <p class="small muted" style="margin-top:16px">Die Zuordnung zu Anforderungsbereichen ist die übliche; die Broschüre betont, dass die Bereiche nicht scharf trennbar sind. Prüfe, ob eure Schule eine eigene Operatorenliste ausgegeben hat.</p>
+  </div></div>
+</section>
+
+<!-- ============ FÄLLE ============ -->
+<style>
+.case{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden}
+.case summary{cursor:pointer;padding:16px 20px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:18px;list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case summary .cn{font:800 14px Archivo,sans-serif;color:var(--mut)}
+.case summary .cs{margin-left:auto;font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.case .inner{padding:0 20px 20px}
+.sit{background:var(--soft);border-radius:14px;padding:16px 18px;margin:0 0 18px}
+.tasks{padding-left:0;list-style:none;margin:0;counter-reset:t}
+.task{counter-increment:t;border-top:1px solid var(--line);padding:16px 0}
+.task .th{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.task .th::before{content:"Aufgabe " counter(t);font-weight:700}
+.opc{font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;color:#fff;background:var(--s)}
+.opc.a3{background:var(--h)}.opc.a1{background:var(--p)}
+.ehb{margin-top:12px}.ehb label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:10px;background:var(--soft);margin:5px 0;cursor:pointer}
+.ehb input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--ok)}
+.pts{font-weight:700;margin:8px 0 0}
+</style>
+<section id="v-faelle" class="view" hidden>
+  <div class="band"><div class="wrap learn">
+    <h1>Prüfungsfälle</h1>
+    <p>So läuft es in der Prüfung: eine Situation, mehrere Aufgaben mit Operatoren. Schreib zuerst deine Gliederung oder Antwort, dann öffne den Erwartungshorizont und hake ab, was du drin hattest. Deine Texte bleiben auf diesem Gerät gespeichert.</p>
+    <p class="small muted">Die Fälle sind Übungsfälle, die Namen ausgedacht. Die Erwartungshorizonte zeigen typische Punkte; die echte Bewertung legt eure Schule fest.</p>
+    <div id="cases"></div>
+  </div></div>
+</section>
+
+<!-- ============ HANDLUNGSSTRATEGIE ============ -->
+<style>
+.steps{list-style:none;padding:0;margin:0;counter-reset:h}
+.steps>li{counter-increment:h;display:grid;grid-template-columns:3.2em minmax(0,1fr) minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.steps>li::before{content:counter(h);font:800 34px/1 Archivo,sans-serif;color:var(--h)}
+.steps h3{font-size:20px}.steps ul{margin:6px 0 0;padding-left:1.1em}.steps .ex{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.steps .ex b{display:block;font-size:13px;color:var(--mut)}
+@media(max-width:760px){.steps>li{grid-template-columns:2.4em minmax(0,1fr)}.steps .ex{grid-column:2}}
+pre{background:var(--soft);border-radius:12px;padding:14px;overflow-x:auto;font-size:14px;white-space:pre-wrap}
+</style>
+<section id="v-strategie" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <h1>Handlungsstrategie aufbauen</h1>
+    <p style="max-width:46em">Ob eine Handlungsstrategie dran kommt, weißt du nicht – aber Aufgaben mit „planen“ oder „entwickeln“ verlangen genau diesen Aufbau. Er folgt dem sächsischen Operator „planen“ für das Sozialwesen: Sachverhalt analysieren und beurteilen, Ziele formulieren, Ressourcen und Rahmen berücksichtigen, Vorgehen beschreiben und theoriegeleitet begründen, Reflexion bzw. Evaluation. Rechts steht jeweils ein Beispiel zum Fall „Mio beißt“.</p>
+    <ol class="steps">
+      <li><div><h3>Situationsanalyse</h3><ul><li>W-Fragen: wer, was, wann, wo, wie oft, mit wem?</li><li>Beobachtung von Interpretation trennen.</li><li>Perspektiven: Kind, Gruppe, Eltern, Team, Einrichtung.</li><li>Entwicklungsstand einordnen (Alter, Sprache, sozial-emotional).</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Mio (2;3) spricht etwa 20 Wörter, keine Wortkombinationen, versteht einfache Aufforderungen. Er hat in drei Wochen fünfmal gebissen, meist im Gedränge vor dem Mittagessen und wenn ihm etwas weggenommen wird.</div></li>
+      <li><div><h3>Problem, Hypothesen, Theorie</h3><ul><li>Was genau ist das Problem – für wen?</li><li>Hypothesen kennzeichnen („möglicherweise“).</li><li>Mit Theorie erklären: Modell, Autor.</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Möglicherweise beißt Mio, weil ihm Worte fehlen, um Frust und Wünsche auszudrücken. Er erfüllt die Kriterien eines Late Talkers (unter 50 Wörter, keine Zweiwortsätze mit 24 Monaten). Nach dem Sprachbaum (Wendlandt) braucht Sprache gesunde Wurzeln: Hören prüfen lassen.</div></li>
+      <li><div><h3>Ressourcen und Rahmen</h3><ul><li>Stärken des Kindes, der Gruppe, der Eltern, des Teams.</li><li>Zeit, Raum, Material, Personal, Kooperationspartner.</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Mio versteht viel, zeigt gern auf Dinge, hat eine sichere Bindung zu Bezugserzieherin Frau K. Eltern kommen regelmäßig zu Gesprächen. Engpass: Gedränge im Flur vor dem Essen.</div></li>
+      <li><div><h3>Ziele</h3><ul><li>Richtziel – Grobziel – Feinziel.</li><li>Feinziele SMART: spezifisch, messbar, akzeptiert, realistisch, terminiert.</li><li>Aus Sicht des Kindes formulieren.</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Richtziel: Mio drückt Wünsche und Ärger gewaltfrei aus. Grobziel: Mio nutzt in Konflikten Gesten oder Wörter. Feinziel: Mio zeigt innerhalb von vier Wochen in mindestens drei beobachteten Besitzkonflikten das Stoppzeichen oder sagt „Nein“, statt zu beißen.</div></li>
+      <li><div><h3>Maßnahmen mit Begründung</h3><ul><li>Je Maßnahme: was, wer, wann, welches Ziel.</li><li>Ebenen: Kind, Gruppe/Rahmen, Eltern, Team, Kooperation.</li><li>Theoriegeleitet begründen, Querschnittsaufgaben einbauen.</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Kind: Worte und Stoppzeichen leihen, Parallelsprechen beim Wickeln (Modellierung, Bruner). Rahmen: Flursituation entzerren, beliebtes Spielzeug doppelt (Verhältnisprävention). Eltern: Gespräch, Empfehlung U-Untersuchung/Logopädie. Team: einheitliches Vorgehen, kein „Nachdenkstuhl“.</div></li>
+      <li><div><h3>Umsetzung</h3><ul><li>Wer macht was bis wann?</li><li>Absprachen festhalten.</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Frau K. beobachtet zwei Wochen mit Strichliste; Teamsitzung am Freitag; Elterngespräch nächste Woche.</div></li>
+      <li><div><h3>Evaluation und Reflexion</h3><ul><li>Indikatoren aus den Feinzielen.</li><li>Methode und Zeitpunkt.</li><li>Was hat gewirkt, was passe ich an?</li></ul></div>
+        <div class="ex"><b>Beispiel</b>Nach vier Wochen: Strichliste Bisse vs. Stoppzeichen auswerten, mit Eltern und Team besprechen, Maßnahmen anpassen.</div></li>
+    </ol>
+    <h2 style="margin-top:32px">Gerüst zum Abschreiben</h2>
+    <div class="row" style="margin-bottom:10px"><button class="btn" id="copytpl">Gerüst kopieren</button><span class="small muted" id="copymsg" style="align-self:center"></span></div>
+    <pre id="tpl"></pre>
+  </div></div>
+</section>
+
+<!-- ============ ABLAUF ============ -->
+<style>
+.cl{list-style:none;padding:0;margin:0 0 24px}.cl li label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cl input{width:22px;height:22px;flex:none;accent-color:var(--ok);margin-top:1px}
+.srcs{font-size:14.5px}.srcs li{margin:6px 0}
+</style>
+<section id="v-ablauf" class="view" hidden>
+  <div class="band"><div class="wrap grid2">
+    <div>
+      <h1>Prüfungsablauf</h1>
+      <div id="checks"></div>
+    </div>
+    <div>
+      <h2>Typische Merkmale einer sehr guten oder guten Arbeit</h2>
+      <ul>
+        <li>Operator genau erfüllt</li><li>Fachbegriffe und Theorien korrekt, mit Autor</li><li>Durchgehender Fallbezug statt Lehrbuchtext</li><li>Maßnahmen konkret, zielbezogen, theoretisch begründet</li><li>Mehrere Perspektiven: Kind, Gruppe, Eltern, Team, Rahmen</li><li>Querschnittsaufgaben und Rechtsbezug an passender Stelle</li><li>Eigenes, begründetes Urteil und Reflexion</li><li>Klar gegliedert, sauber formuliert</li>
+      </ul>
+      <p class="small muted">Das ist eine typische Orientierung; den Erwartungshorizont und Notenschlüssel legt eure Schule fest.</p>
+      <div class="note" style="margin:24px 0">
+        <h3>Was ich nicht weiß</h3>
+        <p class="small">Was ihr im Unterricht genau zu Konflikten gemacht habt, welche Modelle eure Lehrkraft betont und ob ihr Hilfsmittel nutzen dürft. Gleiche die Karten mit deinem Hefter ab: Was dort steht, hat Vorrang.</p>
+      </div>
+      <h2>Quellen</h2>
+      <ul class="srcs">
+        <li><a href="https://publikationen.sachsen.de/bdb/artikel/39372">LaSuB Sachsen: Operatoren in der beruflichen Bildung</a></li>
+        <li><a href="https://www.schulportal.sachsen.de/lplandb/">Lehrplan Fachschule Sozialpädagogik Sachsen (Lehrplandatenbank)</a></li>
+        <li><a href="https://www.fruehe-chancen.de/fileadmin/user_upload/PDF-Dateien/Qualitaet_Praxismaterialien_Praxistexte/Edit_Prezis/Thema_Sprechen/Sprechen-Konflikte_Moderieren-6.pdf">frühe Chancen: Konflikte moderieren (EZEL-Methode)</a></li>
+        <li><a href="https://www.kinderaerzte-im-netz.de/media/53ec944633af614b730089ad/source/20110904164722_sprechen-lernen-bzga_info.pdf">BZgA: Sprechen lernen, Kleinkind 1–3 Jahre</a></li>
+        <li>Dunlosky u. a. (2013): Improving Students’ Learning With Effective Learning Techniques. Psychological Science in the Public Interest 14(1).</li>
+        <li>Roediger und Karpicke (2006): Test-Enhanced Learning. Psychological Science 17(3).</li>
+      </ul>
+      <h2 style="margin-top:28px" id="sicherung">Sicherung und Updates</h2>
+      <div class="note">
+        <p class="small" id="bk-status">Automatische Sicherung: noch keine.</p>
+        <p class="small" id="bk-file">Letzte Sicherungsdatei: noch nie.</p>
+        <p class="small" id="up-status"></p>
+      </div>
+      <p class="small" style="margin-top:14px">Die App sichert deinen Lernstand nach jeder Antwort automatisch doppelt auf diesem Gerät. Gegen Handyverlust oder Löschen der App hilft nur eine Sicherungsdatei außerhalb der App, etwa in iCloud Drive oder „Auf meinem iPhone“. Mit Datei oder Code kannst du deinen Stand auch zwischen Online-Version und iPhone-App mitnehmen.</p>
+      <div class="row"><button class="btn pri" id="bk-save">Sicherungsdatei speichern</button><button class="btn" id="bk-copy">Sicherungscode kopieren</button></div>
+      <div class="row"><label class="btn ghost" for="bk-load" style="display:inline-flex;align-items:center">Sicherungsdatei laden</label><input type="file" id="bk-load" accept=".json,application/json,text/plain" hidden><button class="btn ghost" id="up-check">Nach Updates suchen</button></div>
+      <label class="lbl" for="bk-code" style="margin-top:14px">Sicherungscode einfügen</label>
+      <textarea id="bk-code" rows="3" placeholder="Code hier einfügen …"></textarea>
+      <div class="row"><button class="btn ghost" id="bk-paste">Code laden</button></div>
+      <p class="small" id="bk-msg" role="status"></p>
+      <h3 style="margin-top:22px">Neu anfangen</h3>
+      <button class="btn ghost" id="reset">Fortschritt zurücksetzen</button>
+      <p class="small muted" id="resetmsg"></p>
+      <p class="small muted" id="appver"></p>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<script>
+{
+/* ---------- Daten ---------- */
+const DECK={K:{n:"LF 2 · Konflikte",c:"var(--k)"},S:{n:"LF 4 · Sprache 2–4 J.",c:"var(--s)"},Q:{n:"Querschnittsaufgaben",c:"var(--q)"},P:{n:"Operatoren & Aufbau",c:"var(--p)"},H:{n:"Handlungsstrategie",c:"var(--h)"}};
+
+const C=[
+{id:"k01",d:"K",t:"Grundlagen",q:"Definieren Sie den Begriff „sozialer Konflikt“ nach Friedrich Glasl.",a:["Ein sozialer Konflikt ist eine Interaktion zwischen Akteuren (Personen, Gruppen, Organisationen).","Mindestens ein Akteur erlebt dabei eine Unvereinbarkeit im Denken bzw. Wahrnehmen, im Fühlen und/oder im Wollen mit dem anderen,","und zwar so, dass er sich durch den anderen bei der Verwirklichung beeinträchtigt fühlt.","Merke: Es reicht, wenn eine Seite den Konflikt so erlebt."],k:["Interaktion zwischen Akteuren","mind. ein Akteur erlebt Unvereinbarkeit","Denken – Fühlen – Wollen","Beeinträchtigung durch den anderen","Autor Glasl genannt"]},
+{id:"k02",d:"K",t:"Grundlagen",q:"Nennen Sie die Ebenen, auf denen Konflikte auftreten, mit je einem Kita-Beispiel.",a:["Intrapersonal (innerer Konflikt): Ein Kind will mitspielen, traut sich aber nicht.","Interpersonal (zwischen zwei Personen): Zwei Kinder wollen dasselbe Dreirad.","Innerhalb einer Gruppe (intragruppal): Streit in der Bauecke, wer bestimmt.","Zwischen Gruppen (intergruppal): „die Großen“ gegen „die Kleinen“ im Garten; Frühdienst gegen Spätdienst im Team."],k:["intrapersonal","interpersonal","intragruppal","intergruppal","passende Beispiele"]},
+{id:"k03",d:"K",t:"Grundlagen",q:"Unterscheiden Sie Konfliktarten nach ihrem Inhalt und geben Sie Beispiele.",a:["Zielkonflikt: unterschiedliche Ziele (Lea will raus, Tom will drinnen bauen).","Beurteilungs- bzw. Wegekonflikt: gleiches Ziel, unterschiedliche Wege oder Bewertungen (beide Kolleginnen wollen Ruhe beim Essen, eine per Regel, eine per Ritual).","Verteilungskonflikt: knappe Ressourcen (ein Bagger, zwei Kinder; Urlaubsplanung im Team).","Beziehungskonflikt: Kränkung, Abneigung, Machtfragen – steckt oft hinter Sachkonflikten.","Rollenkonflikt: widersprüchliche Erwartungen an eine Rolle (Intrarollenkonflikt: Eltern und Leitung erwarten Verschiedenes) oder zwischen zwei Rollen (Interrollenkonflikt: Fachkraft und zugleich Elternteil).","Wertekonflikt: unterschiedliche Überzeugungen und Normen (z. B. Erziehungsvorstellungen zu Essen, Schlafen, Strafen)."],k:["Sachkonflikte: Ziel, Beurteilung, Verteilung","Beziehungskonflikt","Rollenkonflikt (intra/inter)","Wertekonflikt","Beispiele"]},
+{id:"k04",d:"K",t:"Grundlagen",q:"Erläutern Sie die drei Grundtypen innerer Konflikte nach Kurt Lewin an Beispielen.",a:["Appetenz-Appetenz: zwischen zwei attraktiven Möglichkeiten wählen (Malen oder Bauecke?). Meist schnell gelöst.","Aversion-Aversion: zwischen zwei unangenehmen Möglichkeiten wählen (aufräumen oder das Spiel ganz verlassen).","Appetenz-Aversion: ein Ziel ist zugleich anziehend und abschreckend (auf das hohe Klettergerüst wollen, aber Angst haben). Führt oft zu Hin-und-her-Verhalten.","Lewin beschreibt das in seiner Feldtheorie als Kräfte, die zu einem Ziel hin- oder von ihm wegziehen."],k:["Appetenz-Appetenz","Aversion-Aversion","Appetenz-Aversion","je ein Beispiel","Bezug Lewin/Feldtheorie"]},
+{id:"k05",d:"K",t:"Bedeutung",q:"Begründen Sie, warum Konflikte unter Kindern als Entwicklungschance gelten.",a:["Kinder lernen, eigene Wünsche und Gefühle wahrzunehmen und auszudrücken.","Sie üben Perspektivübernahme und Empathie: Der andere will etwas anderes.","Sie lernen, Grenzen zu setzen und die Grenzen anderer zu achten.","Sie trainieren Frustrationstoleranz und Emotionsregulation.","Sie erproben Aushandeln, Abwechseln, Teilen, Kompromisse und lernen Regeln kennen – soziale Kompetenz und Demokratiebildung im Kleinen.","Sprache wird gebraucht: Wünsche formulieren, „Stopp“ sagen, Lösungen vorschlagen.","In der Gruppe klären sich Normen und Rollen.","Grenze: Gewalt, Machtgefälle und Ausgrenzung schaden – deshalb begleitet die Fachkraft. Der sächsische Lehrplan LF 2 beschreibt Konflikte ausdrücklich als Entwicklungschance."],k:["Bedürfnisse äußern","Perspektivübernahme/Empathie","Grenzen setzen und achten","Frustrationstoleranz/Emotionsregulation","Aushandeln, Regeln, Kompromisse","sprachliche Kompetenz","Grenze: Begleitung bei Gewalt/Machtgefälle"]},
+{id:"k06",d:"K",t:"Kinder 2–4",q:"Beschreiben Sie typische Merkmale von Konflikten bei 2- bis 4-Jährigen und erklären Sie sie entwicklungspsychologisch.",a:["Konflikte sind in diesem Alter sehr häufig: In Beobachtungen hatten 70–90 % der Zweijährigen mindestens einen Konflikt in 50 Minuten (Rubin u. a.).","Meist sind es Besitzkonflikte (Spielzeug, Platz, Zugang zum Spiel). Oft geht es weniger um den Gegenstand als um Selbstbehauptung und soziale Aushandlung (Hay u. a.; Ahnert).","Ab etwa 2 Jahren verstehen Kinder, dass andere eigene Wünsche und Gefühle haben – genau dann nehmen Besitzkonflikte stark zu.","Autonomiephase: Erikson beschreibt für diese Zeit den Konflikt „Autonomie vs. Scham und Zweifel“; Kinder wollen selbst bestimmen („Ich alleine!“).","Sprache und Emotionsregulation sind noch im Aufbau, deshalb wird oft körperlich gestritten: wegnehmen, schubsen, hauen, beißen.","Ältere Kita-Kinder streiten eher über Spielideen und Regeln; die Lösungsstrategien werden vielfältiger."],k:["sehr häufig, normal","Besitzkonflikte = Selbstbehauptung","andere haben eigene Wünsche (ab ca. 2)","Autonomiephase (Erikson)","wenig Sprache → körperliche Mittel","später Konflikte um Spielideen/Regeln"]},
+{id:"k07",d:"K",t:"Ursachen",q:"Analysieren Sie mögliche Ursachen von Konflikten in einer Kita-Gruppe auf vier Ebenen.",a:["Kind: Bedürfnisse (Autonomie, Zugehörigkeit, Anerkennung, Bewegung), Müdigkeit, Hunger, Entwicklungsstand, Temperament, Belastungen zu Hause.","Interaktion: Missverständnisse, fehlende Worte, unterschiedliche Spielideen, Machtgefälle (Alter, Größe, Sprache).","Gruppe: Gruppenphase (z. B. nach vielen Neuaufnahmen), Rollen, Normen, Ausgrenzung.","Rahmen: zu wenig oder nur ein attraktives Material, enge Räume, Lärm, Wartezeiten, große Gruppe, Personalmangel, unklare Regeln."],k:["Ebene Kind","Ebene Interaktion","Ebene Gruppe","Ebene Rahmenbedingungen","konkrete Beispiele"]},
+{id:"k08",d:"K",t:"Modelle",q:"Stellen Sie das Eskalationsmodell nach Glasl dar.",a:["Neun Stufen, die wie eine Treppe abwärts führen, gegliedert in drei Ebenen.","Win-win (beide können noch gewinnen): 1 Verhärtung, 2 Debatte/Polemik, 3 Taten statt Worte.","Win-lose (einer soll verlieren): 4 Images und Koalitionen, 5 Gesichtsverlust, 6 Drohstrategien.","Lose-lose (beide verlieren): 7 begrenzte Vernichtungsschläge, 8 Zersplitterung, 9 gemeinsam in den Abgrund.","Je höher die Stufe, desto eher braucht es Hilfe von außen."],k:["9 Stufen","3 Ebenen: win-win, win-lose, lose-lose","Stufen 1–3 benannt","Stufen 4–6 benannt","Stufen 7–9 benannt"]},
+{id:"k09",d:"K",t:"Modelle",q:"Leiten Sie aus dem Glasl-Modell ab, welche Hilfe bei welcher Eskalationsstufe passt.",a:["Stufen 1–3: Die Parteien können oft selbst lösen; Moderation reicht.","Ungefähr Stufen 3–6: Prozessbegleitung bzw. sozio-therapeutische Begleitung durch Dritte.","Ungefähr Stufen 5–7: Vermittlung/Mediation.","Ungefähr Stufen 6–8: Schieds- oder Gerichtsverfahren.","Stufen 7–9: Machteingriff – eine übergeordnete Instanz entscheidet.","Für die Kita: Kinderkonflikte liegen meist auf Stufe 1–3 – Kinder selbst lösen lassen oder moderieren. Eskalierte Team- oder Elternkonflikte: Leitung, Supervision oder externe Mediation.","Die Bereiche überlappen; es ist eine Orientierung."],k:["1–3 Moderation/Selbsthilfe","Mitte: Prozessbegleitung, Mediation","oben: Schiedsverfahren, Machteingriff","Transfer auf Kita (Kinder vs. Team/Eltern)"]},
+{id:"k10",d:"K",t:"Modelle",q:"Beschreiben Sie die fünf Konfliktstile nach Thomas und Kilmann.",a:["Zwei Achsen: Wie stark setze ich meine Interessen durch? Wie stark berücksichtige ich die Interessen des anderen?","Konkurrieren/Durchsetzen: eigene Interessen auf Kosten des anderen (win-lose).","Anpassen/Nachgeben: Interessen des anderen gehen vor.","Vermeiden: Konflikt wird nicht angegangen oder vertagt.","Kompromiss: beide geben teilweise nach.","Kooperieren: gemeinsame Lösung, die die Interessen beider erfüllt (win-win) – braucht Zeit und Vertrauen.","Kein Stil ist immer richtig; bei Gefahr muss die Fachkraft sich durchsetzen."],k:["zwei Achsen","Konkurrieren","Anpassen","Vermeiden","Kompromiss","Kooperieren (win-win)","situationsabhängig"]},
+{id:"k11",d:"K",t:"Lösungsmodelle",q:"Erläutern Sie die „niederlagelose Methode“ nach Thomas Gordon.",a:["Gordon (Familienkonferenz, 1970) unterscheidet: Methode I – der Erwachsene setzt sich durch; Methode II – das Kind setzt sich durch; Methode III – niederlagelos: Beide suchen eine Lösung, mit der alle leben können.","Sechs Schritte: 1. Konflikt erkennen und benennen, 2. Lösungen sammeln ohne zu bewerten, 3. Lösungen bewerten, 4. sich für eine Lösung entscheiden, 5. Umsetzung planen und durchführen, 6. später überprüfen, ob sie funktioniert.","Grundlagen: aktives Zuhören und Ich-Botschaften.","Mit 2–4-Jährigen vereinfachen: Die Fachkraft sammelt Ideen mit und bietet zwei Lösungen zur Wahl an."],k:["Methode I, II, III","6 Schritte in Reihenfolge","aktives Zuhören + Ich-Botschaften","Anpassung ans Alter"]},
+{id:"k12",d:"K",t:"Lösungsmodelle",q:"Erklären Sie Problembesitz, Ich-Botschaft und aktives Zuhören nach Gordon.",a:["Problembesitz: Zuerst klären, wer das Problem hat. Hat das Kind ein Problem → aktiv zuhören. Habe ich ein Problem mit dem Verhalten des Kindes → Ich-Botschaft.","Ich-Botschaft in drei Teilen: Verhalten wertfrei beschreiben – Wirkung auf mich – mein Gefühl. „Wenn ihr beide am Bagger zieht, habe ich Angst, dass jemand hinfällt.“","Du-Botschaft („Du bist so wild!“) bewertet die Person und löst eher Abwehr aus.","Aktives Zuhören: Gefühle und Anliegen des anderen in eigenen Worten spiegeln, ohne zu bewerten. „Du bist wütend, weil du den Bagger noch haben wolltest.“"],k:["Problembesitz klären","Ich-Botschaft: Verhalten – Wirkung – Gefühl","Abgrenzung Du-Botschaft","aktives Zuhören = Gefühle spiegeln","Beispiele"]},
+{id:"k13",d:"K",t:"Lösungsmodelle",q:"Stellen Sie die Gewaltfreie Kommunikation nach Marshall B. Rosenberg dar.",a:["Ziel: Verbindung herstellen, sodass die Bedürfnisse beider Seiten gesehen werden.","Vier Schritte: 1. Beobachtung ohne Bewertung, 2. Gefühl, 3. Bedürfnis, 4. konkrete, erfüllbare Bitte (keine Forderung).","Beispiel: „Ich sehe, dass die Bausteine auf dem Boden liegen. Ich bin unruhig, weil mir Sicherheit wichtig ist. Hilfst du mir, sie in die Kiste zu legen?“","Bild: Giraffensprache (einfühlsam) statt Wolfssprache (urteilen, beschuldigen).","Auch empathisch zuhören: Welche Gefühle und Bedürfnisse hat das Gegenüber?"],k:["Beobachtung","Gefühl","Bedürfnis","Bitte","Giraffe/Wolf","Beispiel"]},
+{id:"k14",d:"K",t:"Lösungsmodelle",q:"Nennen und erläutern Sie die Prinzipien des Harvard-Konzepts.",a:["Fisher und Ury (Harvard Negotiation Project, 1981): sachbezogen verhandeln.","1. Menschen und Probleme getrennt behandeln (hart in der Sache, freundlich zur Person).","2. Interessen statt Positionen: „Ich will den Bagger“ ist eine Position, „Ich will baggern und dabei sein“ ein Interesse.","3. Optionen zum beiderseitigen Vorteil entwickeln.","4. Objektive, faire Kriterien für die Entscheidung nutzen (Sanduhr, Reihenfolge-Liste).","Gut geeignet für Eltern- und Teamgespräche."],k:["Mensch und Problem trennen","Interessen statt Positionen","Optionen zum beiderseitigen Vorteil","objektive Kriterien","Autoren"]},
+{id:"k15",d:"K",t:"Lösungsmodelle",q:"Beschreiben Sie Merkmale und Phasen einer Mediation.",a:["Mediation: freiwilliges Verfahren, in dem eine allparteiliche dritte Person die Konfliktparteien unterstützt, selbst eine Lösung zu finden. Die Verantwortung für die Lösung bleibt bei den Parteien; Vertraulichkeit.","Phasen (übliches Modell): 1. Einleitung mit Rahmen und Regeln, 2. Sichtweisen darstellen, 3. Konflikterhellung: Gefühle, Interessen, Bedürfnisse, 4. Lösungen sammeln und bewerten, 5. Vereinbarung treffen und festhalten.","Mit 2–4-Jährigen nur stark vereinfacht und von der Fachkraft geführt (EZEL, HighScope); Streitschlichter-Programme eher ab Schulalter."],k:["freiwillig","allparteiliche dritte Person","Eigenverantwortung der Parteien","5 Phasen","Altersanpassung"]},
+{id:"k16",d:"K",t:"Kinder 2–4",q:"Erläutern Sie die EZEL-Methode zur Moderation von Kinderkonflikten.",a:["Praxismaterial des Portals „frühe Chancen“ (Bundesprogramm Sprach-Kitas, EDIT-Team um Frauke Hildebrandt).","E – Erkennen: auch leise Konflikte wahrnehmen, etwa Ausschluss aus dem Spiel.","Z – Zurückhalten: Kinder erst selbst Strategien ausprobieren lassen, aber präsent bleiben (Blickkontakt). Eingreifen bei Verletzungsgefahr, Schreien, Weinen oder hilfesuchenden Blicken.","E – Einholen und Spiegeln: Gefühle, Absichten und Informationen erfragen und wertfrei benennen. „Ich habe gesehen, ihr habt beide den Bagger festgehalten.“ – „Was möchtest du jetzt machen?“","L – Lösung aushandeln: gemeinsam suchen, bis alle zustimmen. „Was könnten wir jetzt machen?“","„Warum hast du das gemacht?“ vermeiden: Jüngere Kinder können vergangene Gedanken kaum reflektieren."],k:["Erkennen","Zurückhalten","Einholen und Spiegeln","Lösung aushandeln","keine Warum-Fragen","Kriterien zum Eingreifen"]},
+{id:"k17",d:"K",t:"Kinder 2–4",q:"Beschreiben Sie die sechs Schritte der Konfliktlösung nach dem HighScope-Ansatz.",a:["1. Ruhig hingehen und verletzendes Verhalten stoppen (auf Augenhöhe, umstrittenen Gegenstand ggf. selbst halten).","2. Gefühle der Kinder anerkennen: „Du bist richtig wütend.“","3. Informationen sammeln: Was ist passiert? Beide Kinder kommen zu Wort.","4. Das Problem zusammenfassen: „Ihr wollt also beide mit dem Bagger spielen.“","5. Nach Lösungsideen fragen und gemeinsam eine auswählen.","6. Bei Bedarf weiter begleiten, bis die Lösung trägt.","Haltung: neutral, keine Lösung vorgeben, die Kinder unterstützen."],k:["stoppen, ruhig","Gefühle anerkennen","Informationen sammeln","Problem zusammenfassen","Lösung mit den Kindern","nachbegleiten"]},
+{id:"k18",d:"K",t:"Kinder 2–4",q:"Beurteilen Sie, wann eine Fachkraft in einen Kinderkonflikt eingreifen sollte.",a:["Grundsatz: beobachten, präsent sein, Kindern Zeit für eigene Lösungen lassen.","Sofort bei Verletzungsgefahr oder Gewalt (Schutzauftrag; UN-KRK Art. 19 Schutz vor Gewalt).","Bei deutlichem Machtgefälle: Ein Kind unterliegt immer wieder, ist jünger, kleiner oder sprachlich unterlegen.","Wenn ein Kind Hilfe sucht (Weinen, Schreien, Blick zur Fachkraft) oder der Konflikt eskaliert.","Bei Ausgrenzung und diskriminierenden Äußerungen (Geschlecht, Herkunft, Behinderung).","Nicht vorschnell entscheiden („Ihr müsst teilen!“) – das nimmt Lernchancen."],k:["Grundsatz zurückhalten/beobachten","Gefahr/Gewalt","Machtgefälle","Hilfesuche/Eskalation","Ausgrenzung/Diskriminierung","Begründung (Schutz vs. Lernchance)"]},
+{id:"k19",d:"K",t:"Kommunikation",q:"Erklären Sie mit dem Kommunikationsquadrat nach Schulz von Thun, wie Konflikte entstehen können.",a:["Jede Nachricht hat vier Seiten: Sachinhalt (worüber ich informiere), Selbstkundgabe (was ich von mir zeige), Beziehung (was ich von dir halte), Appell (wozu ich dich bringen will).","Der Empfänger hört mit „vier Ohren“; welches Ohr dominiert, bestimmt die Reaktion.","Konflikte entstehen oft, wenn eine sachlich gemeinte Aussage auf dem Beziehungsohr ankommt. Kollegin: „Die Bauecke ist schon wieder chaotisch.“ – gehört als „Du hast deine Gruppe nicht im Griff.“","Konsequenz: nachfragen, Ich-Botschaften, Beziehungsebene ansprechen."],k:["Sachinhalt","Selbstkundgabe","Beziehung","Appell","vier Ohren","Konfliktbeispiel"]},
+{id:"k20",d:"K",t:"Kommunikation",q:"Erläutern Sie zwei Axiome nach Watzlawick, die Konflikte erklären.",a:["Fünf Axiome: 1. Man kann nicht nicht kommunizieren. 2. Jede Kommunikation hat einen Inhalts- und einen Beziehungsaspekt; der Beziehungsaspekt bestimmt den Inhalt. 3. Die Beziehung hängt von der Interpunktion der Abläufe ab. 4. Kommunikation ist digital und analog. 5. Kommunikation ist symmetrisch oder komplementär.","Interpunktion: Jeder setzt den Anfang anders („Er hat angefangen!“ – „Nein, sie!“).","Inhalt/Beziehung: Ist die Beziehung gestört, wird jede Sachfrage zum Streit.","Symmetrische Beziehungen können in Machtkämpfe kippen."],k:["5 Axiome kennen","Interpunktion + Beispiel","Inhalts-/Beziehungsaspekt + Beispiel","Bezug zum Konflikt"]},
+{id:"k21",d:"K",t:"Gruppe",q:"Ordnen Sie Konflikte in ein Modell der Gruppenentwicklung ein und leiten Sie Aufgaben der Fachkraft ab.",a:["Tuckman: Forming (Orientierung), Storming (Konflikte, Machtkampf), Norming (Regeln, Zusammenhalt), Performing (Arbeits- bzw. Spielphase), später ergänzt: Adjourning (Auflösung).","Bernstein und Lowy: Voranschluss/Orientierung, Machtkampf und Kontrolle, Vertrautheit, Differenzierung, Trennung/Ablösung.","Konflikte häufen sich in der Storming- bzw. Machtkampfphase – z. B. nach vielen Neuaufnahmen. Das ist normal.","Fachkraft: Halt und Struktur geben, Regeln mit den Kindern erarbeiten, Konflikte zulassen und begleiten, Rollen beobachten (Soziogramm), stille Kinder schützen."],k:["Tuckman-Phasen","Bernstein/Lowy","Konflikte = Storming/Machtkampf","Aufgaben der Fachkraft"]},
+{id:"k22",d:"K",t:"Eltern & Team",q:"Stellen Sie dar, wie Sie ein Konfliktgespräch mit Eltern professionell führen.",a:["Vorbereitung: Anliegen klären, Beobachtungen dokumentieren, Ziel festlegen, ruhigen Raum und Zeit planen, ggf. Leitung einbeziehen.","Einstieg: Begrüßung, Wertschätzung, Rahmen und Ziel nennen.","Sichtweisen: Eltern zuerst erzählen lassen, aktiv zuhören; eigene Sicht mit Ich-Botschaften und konkreten Beobachtungen schildern.","Klärung: Interessen statt Positionen (Harvard) – gemeinsames Interesse ist das Wohl des Kindes.","Lösung: Ideen sammeln, Vereinbarung treffen, Zuständigkeiten klären.","Abschluss: zusammenfassen, Folgetermin, Protokoll.","Datenschutz: keine Informationen über andere Kinder. Rechtsrahmen: § 22a SGB VIII (Zusammenarbeit mit den Erziehungsberechtigten)."],k:["Vorbereitung","Einstieg/Rahmen","aktiv zuhören + Ich-Botschaften","Interessen, Wohl des Kindes","Vereinbarung + Protokoll","Datenschutz"]},
+{id:"k23",d:"K",t:"Eltern & Team",q:"Erläutern Sie Ursachen und Lösungswege für Konflikte im Team.",a:["Ursachen: unterschiedliche pädagogische Haltungen, unklare Zuständigkeiten, Kommunikation, Arbeitsbelastung und Personalmangel, Rollenkonflikte, persönliche Abneigung.","Lösungswege: früh ansprechen (niedrige Glasl-Stufe), Feedbackregeln und Ich-Botschaften, moderierte Teamsitzung, kollegiale Beratung, klare Absprachen in der Konzeption, Leitung einbeziehen, bei Eskalation Supervision oder Mediation.","Für die Kinder wichtig: Fachkräfte sind Vorbild – ungelöste Teamkonflikte wirken auf die Gruppenatmosphäre."],k:["mehrere Ursachen","früh ansprechen","Feedbackregeln/Ich-Botschaften","kollegiale Beratung/Teamsitzung","Supervision/Mediation","Vorbildwirkung"]},
+{id:"k24",d:"K",t:"Prävention",q:"Entwickeln Sie Maßnahmen, um Konflikten in einer Gruppe mit 2- bis 4-Jährigen vorzubeugen.",a:["Raum: beliebtes Material mehrfach, klare Funktionsbereiche, Rückzugsorte, Platz zum Bewegen.","Struktur: verlässlicher Tagesablauf, Rituale, kurze Wartezeiten, Übergänge ankündigen.","Regeln: wenige, klare Regeln mit Bildern; Stopp-Regel mit Handzeichen; mit den Älteren gemeinsam erarbeiten (Partizipation).","Emotionale Kompetenz: Gefühle benennen, Gefühlsbilderbücher, Mimikspiele.","Sprache: Konfliktsätze anbieten („Stopp, ich will das nicht!“, „Ich will auch mal!“), Abwechseln mit Sanduhr.","Programme für die Kita, z. B. Papilio oder Faustlos.","Beziehung: sichere Bindung zur Fachkraft, Vorbild im Umgang mit Ärger."],k:["Raum/Material","Struktur/Rituale","Regeln mit Kindern","Gefühle benennen","sprachliche Mittel anbieten","Programme","Begründung"]},
+{id:"k25",d:"K",t:"Haltung",q:"Beschreiben Sie die professionelle Haltung einer Fachkraft im Umgang mit Konflikten.",a:["Grundhaltungen nach Carl Rogers: Empathie, Wertschätzung, Echtheit (Kongruenz). Der Lehrplan LF 2 nennt u. a. wertschätzend, empathisch, echt, achtsam, transparent.","Allparteilich: alle Kinder anhören, keine Schuldzuweisung.","Gefühle akzeptieren, Verhalten begrenzen: „Du darfst wütend sein. Hauen ist nicht okay.“","Vertrauen in die Lösungskompetenz der Kinder; eigene Lösungen zurückhalten.","Vorbild sein: ruhig bleiben, eigene Fehler zugeben.","Selbstreflexion: eigene Konfliktbiografie und Auslöser kennen; Nähe und Distanz wahren."],k:["Rogers: Empathie, Wertschätzung, Echtheit","allparteilich","Gefühle ja – Verhalten begrenzen","Vertrauen in Kinder","Vorbild","Selbstreflexion"]},
+{id:"k26",d:"K",t:"Kinder 2–4",q:"Entwickeln Sie ein Vorgehen, wenn ein Zweijähriger andere Kinder beißt.",a:["Akut: gebissenes Kind zuerst trösten und versorgen; dem beißenden Kind ruhig und klar die Grenze zeigen („Stopp. Beißen tut weh.“) und Worte für sein Anliegen anbieten.","Verstehen statt bestrafen: Beißen ist in diesem Alter häufig. Mögliche Gründe: Frust ohne Worte, Zahnen, Überforderung, Enge, Kontaktwunsch, Ausprobieren.","Beobachten: wann, wo, mit wem, was passierte davor? Systematisch dokumentieren.","Maßnahmen: Auslöser verringern, Nähe in kritischen Situationen, Alternativen anbieten (Wörter, Gesten, Beißring), Gefühle benennen.","Eltern: beide Familien informieren, ohne den Namen des anderen Kindes zu nennen (Datenschutz); mit den Eltern des beißenden Kindes gemeinsam nach Ursachen suchen.","Team: einheitliches Vorgehen absprechen."],k:["verletztes Kind zuerst","klare, ruhige Grenze","Ursachen verstehen","Beobachtung/Dokumentation","Alternativen + Worte anbieten","Eltern + Datenschutz","Teamabsprache"]},
+
+{id:"s01",d:"S",t:"Grundlagen",q:"Nennen und beschreiben Sie die Ebenen (Bereiche) der Sprache.",a:["Prosodie: Sprachmelodie, Rhythmus, Betonung.","Phonetik/Phonologie: Bildung der Laute und ihre bedeutungsunterscheidende Funktion (Kanne – Tanne).","Semantik/Lexikon: Wortschatz und Wortbedeutung.","Morphologie/Syntax (Grammatik): Wortformen (Plural, Konjugation) und Satzbau.","Pragmatik/Kommunikation: Sprache situationsgerecht nutzen (Dialog, Bitten, Erzählen, Sprecherwechsel).","Dazu: Sprachverständnis (rezeptiv) und Sprachproduktion (produktiv); das Verständnis ist meist weiter."],k:["Prosodie","Phonetik/Phonologie","Semantik/Lexikon","Morphologie/Syntax","Pragmatik","rezeptiv/produktiv"]},
+{id:"s02",d:"S",t:"Entwicklung",q:"Beschreiben Sie den typischen Sprachstand eines Kindes mit etwa 2 Jahren.",a:["Wortschatz: mit 19–20 Monaten etwa 50–200 Wörter (BZgA); nach rund 50 Wörtern beginnt oft ein Wortschatzspurt.","Zwischen 20 und 24 Monaten beginnen Zweiwortsätze („Mama spielen“, „Jonas müde“).","Erstes Fragealter: „Is das?“","Das Sprachverständnis ist weiter als die Produktion: einfache Aufforderungen werden verstanden.","Die Aussprache ist noch stark vereinfacht (Laute fehlen oder werden ersetzt)."],k:["ca. 50–200 Wörter","Wortschatzspurt","Zweiwortsätze","erstes Fragealter","Verständnis vor Produktion"]},
+{id:"s03",d:"S",t:"Entwicklung",q:"Beschreiben Sie typische Fortschritte zwischen 2½ und 3 Jahren.",a:["Mit etwa 2½ Jahren Drei- und Mehrwortsätze („Mama ist fortgegeht.“).","Erster Ich-Gebrauch („Ich bin müde.“).","Übergeneralisierungen wie „gegeht“ sind normal: Das Kind wendet Regeln an.","Mit etwa 3 Jahren: Wortschatz wächst sprunghaft, zweites Fragealter mit W-Fragen (wer, wo, wie, was, warum), einfache Sätze werden richtig gebildet (Verb an zweiter Stelle), erste Nebensätze, kurze Geschichten werden verstanden."],k:["Mehrwortsätze","Ich-Gebrauch","Übergeneralisierung = Regelbildung","W-Fragen/Fragealter","Verbzweitstellung, erste Nebensätze"]},
+{id:"s04",d:"S",t:"Entwicklung",q:"Beschreiben Sie den typischen Sprachstand eines Kindes mit etwa 4 Jahren.",a:["Längere Sätze mit Nebensätzen (weil, dass, wenn) und schwierigeren Konstruktionen.","Erzählt kleine Erlebnisse und Geschichten, nutzt Vergangenheitsformen (Perfekt).","Der Wortschatz wächst weiter stark.","Aussprache: schwierige Laute (s, z, sch) und Konsonantenverbindungen (kl-, gl-, dr-, br-) können noch fehlen; bis etwa zum Schuleintritt werden alle Laute sicher gebildet.","Pragmatik: führt Gespräche, fragt nach, spielt Rollenspiele mit verteilten Rollen."],k:["Nebensätze","Erzählen, Perfekt","Wortschatz wächst","s/z/sch und Verbindungen noch in Entwicklung","Gespräche/Rollenspiel"]},
+{id:"s05",d:"S",t:"Auffälligkeiten",q:"Definieren Sie „Late Talker“ und erläutern Sie das Vorgehen der Fachkraft.",a:["Late Talker: Ein Kind spricht mit 24 Monaten weniger als 50 Wörter und/oder bildet keine Zweiwortkombinationen.","Betrifft etwa 13–20 % der Kinder; etwa die Hälfte holt bis zum 3. Geburtstag auf („Late Bloomer“), die anderen haben ein erhöhtes Risiko für eine Sprachentwicklungsstörung.","Die Fachkraft stellt keine Diagnose. Sie beobachtet gezielt und dokumentiert (z. B. mit liseb), spricht wertschätzend mit den Eltern und empfiehlt die Abklärung beim Kinderarzt (U7 mit 21–24 Monaten), ggf. Hörtest und Logopädie.","Im Alltag: viele Dialoganlässe, Modellierungstechniken, Gesten unterstützend, kein erzwungenes Nachsprechen."],k:["<50 Wörter / keine Zweiwortsätze mit 24 Mon.","Häufigkeit, Late Bloomer","keine Diagnose durch die Fachkraft","Beobachtung + Elterngespräch","Kinderarzt/Hören/Logopädie","alltagsintegrierte Förderung"]},
+{id:"s06",d:"S",t:"Auffälligkeiten",q:"Nennen Sie Warnzeichen, bei denen Sie Eltern eine fachliche Abklärung empfehlen.",a:["Mit 2 Jahren: unter 50 Wörter, keine Wortkombinationen, kaum Verständnis für einfache Aufforderungen.","Mit 3 Jahren: keine Mehrwortsätze, für Vertraute kaum verständlich, wenig Interesse an Kommunikation.","Hinweise auf Hörprobleme: reagiert kaum auf Ansprache, häufige Mittelohrentzündungen, spricht sehr laut.","Stottern mit Anstrengung, Blockaden, Mitbewegungen oder Vermeidung.","Rückschritte in der Sprache.","Wie: Beobachtungen sachlich schildern, keine Diagnose, Weg zu Kinderarzt/Logopädie zeigen."],k:["Kriterien mit 2 Jahren","Kriterien mit 3 Jahren","Hörprobleme","Stottern mit Anstrengung","Rückschritte","sachlich, keine Diagnose"]},
+{id:"s07",d:"S",t:"Auffälligkeiten",q:"Unterscheiden Sie Entwicklungsunflüssigkeiten von beginnendem Stottern und nennen Sie das richtige Verhalten der Fachkraft.",a:["Entwicklungsunflüssigkeiten: häufig zwischen 2 und 5 Jahren, wenn das Denken schneller ist als das Sprechen; locker wiederholte ganze Wörter oder Satzteile („und und und dann“), ohne Anstrengung.","Hinweise auf Stottern: Teilwortwiederholungen („Ba-Ba-Ball“), Dehnungen („Mmmmama“), Blockaden, sichtbare Anstrengung, Mitbewegungen, Vermeiden von Wörtern.","Fachkraft: ausreden lassen, Blickkontakt halten, nicht unterbrechen oder ergänzen, auf den Inhalt reagieren, keine Ratschläge wie „Sprich langsam“, selbst ruhig sprechen.","Bei Anzeichen von Stottern: Eltern früh eine Abklärung empfehlen."],k:["Unflüssigkeit: Wörter/Satzteile ohne Anstrengung","Stottern: Teilwort, Dehnung, Blockade","Anstrengung/Mitbewegung/Vermeidung","ausreden lassen, keine Ratschläge","frühe Abklärung"]},
+{id:"s08",d:"S",t:"Modelle",q:"Erläutern Sie das Modell „Sprachbaum“ nach Wolfgang Wendlandt.",a:["Bild für die Voraussetzungen und Bereiche der Sprachentwicklung.","Wurzeln: Wahrnehmung (Hören, Sehen, Tasten), Motorik (Grob-, Fein-, Mundmotorik), Denken, sozial-emotionale Entwicklung.","Nährboden: Liebe, Annahme, Bindung; Sonne und Wasser: sprachliche Anregung durch die Umwelt.","Stamm: Sprechfreude und Sprachverständnis.","Krone: Aussprache, Wortschatz, Grammatik, Kommunikation – das, was man hört und sieht.","Aussage: Sprache wächst nur, wenn die Wurzeln versorgt sind; Förderung setzt ganzheitlich an."],k:["Wurzeln: Wahrnehmung, Motorik, Denken, sozial-emotional","Nährboden Liebe/Bindung","Anregung durch die Umwelt","Stamm: Sprechfreude/Verständnis","Krone: sprachliche Fähigkeiten","Folgerung: ganzheitlich fördern"]},
+{id:"s09",d:"S",t:"Grundlagen",q:"Nennen Sie Voraussetzungen für einen gelingenden Spracherwerb.",a:["Gutes Hören (bei Auffälligkeiten Hörtest).","Mundmotorik: Saugen, Kauen, Beweglichkeit von Lippen und Zunge.","Kognition: Symbolverständnis, Gedächtnis, Objektpermanenz.","Gemeinsame Aufmerksamkeit (joint attention): Kind und Bezugsperson schauen auf dasselbe – Grundlage fürs Wortlernen.","Sichere Bindung und Freude am Kontakt.","Sprachliches Angebot: viel an das Kind gerichtete Sprache im Dialog."],k:["Hören","Mundmotorik","Kognition","gemeinsame Aufmerksamkeit","Bindung","sprachliches Angebot im Dialog"]},
+{id:"s10",d:"S",t:"Theorien",q:"Vergleichen Sie vier Theorien des Spracherwerbs.",a:["Behaviorismus (Skinner): Sprache wird durch Nachahmung und Verstärkung gelernt. Grenze: erklärt keine Übergeneralisierungen wie „gegeht“.","Nativismus (Chomsky): angeborener Spracherwerbsmechanismus (LAD) und Universalgrammatik; die Umwelt liefert nur Input. Grenze: unterschätzt die Interaktion.","Kognitivismus (Piaget): Sprache folgt der Denkentwicklung.","Interaktionismus (Bruner, Wygotski): Sprache entsteht in sozialer Interaktion; Erwachsene stützen den Erwerb (LASS, Zone der nächsten Entwicklung).","Für die Kita am wichtigsten: der Interaktionismus – er begründet alltagsintegrierte Sprachbildung im Dialog."],k:["Behaviorismus/Skinner","Nativismus/Chomsky/LAD","Kognitivismus/Piaget","Interaktionismus/Bruner, Wygotski","Vergleich + Kita-Bezug"]},
+{id:"s11",d:"S",t:"Theorien",q:"Erklären Sie Bruners LASS und Wygotskis „Zone der nächsten Entwicklung“ und übertragen Sie beides auf die Kita.",a:["Bruner: Dem LAD steht ein Language Acquisition Support System (LASS) gegenüber – Bezugspersonen stützen den Erwerb durch wiederkehrende Formate (Bilderbuch anschauen, Guck-guck-Spiele), in denen das Kind seine Rolle Schritt für Schritt übernimmt.","Wygotski: Die Zone der nächsten Entwicklung liegt zwischen dem, was ein Kind allein kann, und dem, was es mit Unterstützung kann.","Scaffolding (Gerüst): so viel Hilfe wie nötig, zurücknehmen, sobald das Kind sicherer wird.","Kita: Rituale und Formate (Morgenkreislied, dasselbe Bilderbuch mehrmals), Äußerungen eine Stufe weiter modellieren (Zweiwortsatz → Dreiwortsatz)."],k:["LASS/Formate","Zone der nächsten Entwicklung","Scaffolding","Transfer: Rituale/Formate","eine Stufe weiter modellieren"]},
+{id:"s12",d:"S",t:"Sprachbildung",q:"Erläutern Sie das korrektive Feedback als Sprachlehrstrategie mit Beispiel.",a:["Die Fachkraft wiederholt eine fehlerhafte Äußerung des Kindes in korrekter Form, beiläufig und ohne Kritik.","Kind: „Ich hab gegeht.“ – Fachkraft: „Ah, du bist mit Oma gegangen.“","Nicht: „Das heißt nicht gegeht!“ und kein Nachsprechen verlangen – das hemmt die Sprechfreude.","Wirkung: Das Kind hört das richtige Modell direkt neben seiner eigenen Form; der Dialog bleibt erhalten."],k:["korrekte Wiederholung","beiläufig, ohne Kritik","Beispiel","kein Nachsprechen","Sprechfreude bleibt"]},
+{id:"s13",d:"S",t:"Sprachbildung",q:"Unterscheiden Sie Expansion und Extension (Modellierungstechniken).",a:["Expansion: Die Äußerung wird grammatisch vervollständigt. Kind: „Auto rot.“ – Fachkraft: „Ja, das Auto ist rot.“","Extension (Erweiterung): Die Äußerung wird inhaltlich erweitert. Kind: „Auto rot.“ – Fachkraft: „Ja, das rote Auto fährt ganz schnell in die Garage.“","Weitere Techniken: Umformulierung, Wiederholung mit Betonung, Alternativfragen („Möchtest du Apfel oder Banane?“).","Nur eine Stufe über dem Sprachstand modellieren (Zone der nächsten Entwicklung)."],k:["Expansion = grammatisch vervollständigen","Extension = inhaltlich erweitern","je ein Beispiel","weitere Techniken","an Sprachstand anpassen"]},
+{id:"s14",d:"S",t:"Sprachbildung",q:"Unterscheiden Sie Parallelsprechen und handlungsbegleitendes Sprechen.",a:["Parallelsprechen: Die Fachkraft spricht aus, was das Kind gerade tut oder fühlt. „Du kippst das Wasser in den Eimer.“","Handlungsbegleitendes Sprechen (Selbstgespräch): Die Fachkraft beschreibt ihr eigenes Tun. „Ich hole jetzt die Windel und mache den Klettverschluss auf.“","Besonders geeignet für unter Dreijährige und Kinder am Anfang des Deutscherwerbs: Wort und Handlung kommen gleichzeitig.","Ideal in Pflege- und Alltagssituationen (Wickeln, Anziehen, Essen) – oft eine 1:1-Situation."],k:["Parallelsprechen = Tun des Kindes","handlungsbegleitend = eigenes Tun","Beispiele","U3 und Deutsch als Zweitsprache","Alltagssituationen"]},
+{id:"s15",d:"S",t:"Sprachbildung",q:"Beschreiben Sie sprachförderliche Fragetechniken für 2- bis 4-Jährige.",a:["Offene Fragen und W-Fragen regen längere Antworten an: „Was macht der Hund da?“","Alternativfragen helfen Jüngeren und sprachlich Unsicheren: „Ist der Ball rot oder blau?“ – das Wort wird mitgeliefert.","Ja/Nein-Fragen sparsam einsetzen, sie beenden das Gespräch schnell.","Wartezeit: einige Sekunden Pause lassen, nicht selbst antworten.","Echte Fragen statt Abfragefragen („Welche Farbe ist das?“), deren Antwort die Fachkraft schon kennt.","Warum-Fragen zu vergangenem Verhalten vermeiden; „Ich frage mich, …“ lädt zum Nachdenken ein."],k:["offene/W-Fragen","Alternativfragen","wenig Ja/Nein","Wartezeit","echte statt Abfragefragen","Altersanpassung"]},
+{id:"s16",d:"S",t:"Sprachbildung",q:"Erläutern Sie das Dialogische Lesen nach Whitehurst.",a:["Bilderbuchbetrachtung als Gespräch: Das Kind wird zum Erzähler, die Fachkraft hört zu und fragt.","PEER-Abfolge: Prompt (zum Sprechen auffordern), Evaluate (Äußerung würdigen), Expand (erweitern), Repeat (Kind die erweiterte Form aufgreifen lassen).","Impulse nach CROWD: Completion (Satz ergänzen lassen), Recall (erinnern), Open-ended (offene Fragen), Wh-Fragen, Distancing (Bezug zum eigenen Leben).","Für 2–4-Jährige: kleine Gruppe (2–4 Kinder), klare Bilder, wenig Text, dasselbe Buch mehrmals, Zeigen und Benennen, Alltagsbezug („Hast du auch einen Hund?“).","Wirkung: Wortschatz, Satzbau, Erzählfähigkeit, Literacy."],k:["Kind als Erzähler","PEER","CROWD","Umsetzung 2–4 J.","Wirkungen"]},
+{id:"s17",d:"S",t:"Sprachbildung",q:"Erklären Sie Sustained Shared Thinking und nennen Sie Techniken.",a:["Begriff aus der englischen EPPE-Studie (Siraj-Blatchford u. a.): Fachkraft und Kind denken gemeinsam und länger über eine Sache nach, beide tragen etwas bei.","Techniken: wirklich zuhören, Interesse zeigen, nachfragen, zusammenfassen, eigene Gedanken einbringen, offene Fragen, zum Vermuten einladen („Was glaubst du, warum …?“).","In der Studie zeigten Einrichtungen mit besonders guten Ergebnissen mehr solcher Interaktionen.","Bei 2–4-Jährigen: kurze, aber echte Dialogketten über das, was das Kind gerade interessiert."],k:["gemeinsames, längeres Denken","EPPE/Siraj-Blatchford","Techniken","Altersanpassung"]},
+{id:"s18",d:"S",t:"Sprachbildung",q:"Erläutern Sie alltagsintegrierte sprachliche Bildung und grenzen Sie sie von additiver Sprachförderung ab.",a:["Alltagsintegriert: Sprache wird in allen Situationen angeregt – Wickeln, Essen, Anziehen, Freispiel, Morgenkreis, Bilderbuch. Sie gilt für alle Kinder und knüpft an deren Interessen an.","Additiv: zusätzliche, meist programmgestützte Förderung in Kleingruppen für Kinder mit besonderem Bedarf, zeitlich begrenzt.","Das Bundesprogramm „Sprach-Kitas“ (bis 2023) setzte auf alltagsintegrierte sprachliche Bildung, inklusive Pädagogik und Zusammenarbeit mit Familien.","Grundlage ist eine hohe Interaktionsqualität: Fachkraft als Sprachvorbild, Modellierungstechniken, Dialog."],k:["alle Situationen, alle Kinder","Alltagsbeispiele","additiv = zusätzlich bei Bedarf","Sprach-Kitas","Interaktionsqualität"]},
+{id:"s19",d:"S",t:"Sprachbildung",q:"Beschreiben Sie, wie sich eine Fachkraft als Sprachvorbild verhält.",a:["Auf Augenhöhe gehen, Blickkontakt, dem Kind zugewandt.","Deutlich, in natürlichem Tempo und grammatisch korrekt sprechen; keine Babysprache.","Bei Jüngeren kurze, klare Sätze, etwas über dem Sprachstand des Kindes.","Mimik, Gestik und Betonung bewusst einsetzen.","Gefühle und Handlungen benennen.","Zuhören, ausreden lassen, Interesse an der Botschaft zeigen – Inhalt vor Form.","Freude am Sprechen zeigen: Reime, Lieder, Geschichten."],k:["Augenhöhe/Blickkontakt","korrekt, deutlich, keine Babysprache","angepasste Satzlänge","Mimik/Gestik","Zuhören, Inhalt vor Form","Sprachfreude"]},
+{id:"s20",d:"S",t:"Sprachbildung",q:"Erläutern Sie Literacy und phonologische Bewusstheit bei 2- bis 4-Jährigen.",a:["Literacy: Erfahrungen mit Buch-, Erzähl- und Schriftkultur (Bilderbücher, Geschichten, Symbole, Schrift im Alltag).","Phonologische Bewusstheit im weiteren Sinn: größere Einheiten wie Silben und Reime erkennen – passt zu 2–4 Jahren (Silben klatschen, Reime, Fingerspiele, Lieder).","Im engeren Sinn (einzelne Laute heraushören) entwickelt sie sich meist erst im Vorschulalter.","Umsetzung: Leseecke in Kinderhöhe, Garderobenschilder mit Foto und Namen, Bilderbuchkino, Erzählkreis, Kinderreime."],k:["Literacy-Begriff","phon. Bewusstheit im weiteren Sinn: Silben, Reime","engerer Sinn später","Umsetzungsbeispiele"]},
+{id:"s21",d:"S",t:"Mehrsprachigkeit",q:"Erläutern Sie Formen des mehrsprachigen Spracherwerbs und die Aufgaben der Fachkraft.",a:["Simultaner Erwerb: zwei Sprachen von Geburt an bzw. sehr früh (meist bis etwa 3 Jahre).","Sukzessiver Erwerb: Die Zweitsprache kommt später dazu, oft mit dem Kita-Eintritt.","Normal sind: Sprachmischen (Code-Switching), eine stille Phase zu Beginn des Zweitspracherwerbs, unterschiedlich starke Sprachen.","Mehrsprachigkeit verursacht keine Sprachstörung.","Fachkraft: Familiensprachen wertschätzen (Begrüßung, Lieder, Bücher in Familiensprachen), Eltern ermutigen, in ihrer stärksten Sprache zu sprechen, im Deutschen Gesten, Bildkarten und Modellierungstechniken nutzen.","Der sächsische Lehrplan sieht Mehrsprachigkeit als Ressource."],k:["simultan","sukzessiv","Mischen/stille Phase normal","keine Ursache für Störungen","Familiensprachen wertschätzen","Eltern: stärkste Sprache"]},
+{id:"s22",d:"S",t:"Beobachtung",q:"Nennen Sie Verfahren zur Sprachbeobachtung bei 2- bis 4-Jährigen und Grundsätze der Beobachtung.",a:["liseb (Literacy- und Sprachentwicklung beobachten, IFP München): für 24–47 Monate; liseb-1 für Kinder, die das gebeugte Verb im Mehrwortsatz noch nicht richtig stellen, sonst liseb-2.","BaSiK (Zimmer): begleitende alltagsintegrierte Sprachentwicklungsbeobachtung, Versionen für unter und über Dreijährige.","Für Ältere: seldak (deutschsprachig aufwachsende Kinder, 4–6 Jahre) und sismik (Kinder mit Migrationshintergrund).","Ergänzend: freie Beobachtung, Bildungs- und Lerngeschichten, Sprachproben aufschreiben.","Grundsätze: zielgerichtet, regelmäßig, in verschiedenen Situationen; Beobachtung von Interpretation trennen; ressourcenorientiert; Datenschutz; Ergebnisse mit Team und Eltern besprechen."],k:["liseb 24–47 Monate","BaSiK","seldak/sismik für Ältere","freie Verfahren/Lerngeschichten","Beobachtung ≠ Interpretation","Datenschutz/Elterngespräch"]},
+{id:"s23",d:"S",t:"Kooperation",q:"Nennen Sie Kooperationspartner bei Sprachauffälligkeiten und die passenden Vorsorgeuntersuchungen.",a:["Vorsorge beim Kinderarzt: U7 (21–24 Monate), U7a (34–36 Monate), U8 (46–48 Monate) – die Sprachentwicklung wird jeweils mit geprüft.","Kinderarzt: erste Anlaufstelle, verordnet Logopädie, überweist zu HNO bzw. Pädaudiologie (Hören).","Logopädie (Sprachtherapie).","Frühförderstelle, Sozialpädiatrisches Zentrum (SPZ) bei umfassenderen Entwicklungsfragen.","Fachberatung des Trägers.","Voraussetzung für den Austausch: Einverständnis der Eltern (Schweigepflichtentbindung)."],k:["U7, U7a, U8 mit Alter","Kinderarzt","Logopädie","HNO/Hören","Frühförderung/SPZ","Einwilligung der Eltern"]},
+{id:"s24",d:"S",t:"Bildungsplan",q:"Stellen Sie dar, wie der Sächsische Bildungsplan sprachliche Bildung verortet und welches Bild vom Kind er hat.",a:["Sechs Bildungsbereiche: somatische, soziale, kommunikative, ästhetische, naturwissenschaftliche und mathematische Bildung.","Sprache gehört zur kommunikativen Bildung: nonverbale und verbale Kommunikation, Dialog, Erzählen, Literacy, Medien.","Bild vom Kind: Akteur und Konstrukteur seiner Entwicklung; die Fachkraft ist Co-Konstrukteurin (humanistisch-konstruktivistisch).","Die Bereiche greifen ineinander: Sprache steckt auch im Experimentieren, Bewegen, Gestalten.","Beobachtung und Dokumentation (z. B. Lerngeschichten) sind Aufgaben der Fachkraft."],k:["6 Bildungsbereiche","kommunikative Bildung","Kind als Akteur/Konstrukteur","Fachkraft als Co-Konstrukteurin","Sprache in allen Bereichen"]},
+{id:"s25",d:"S",t:"Sprache & Konflikt",q:"Erläutern Sie den Zusammenhang zwischen Sprachentwicklung und Konfliktverhalten bei 2- bis 4-Jährigen.",a:["Wer seine Wünsche nicht sagen kann, handelt: wegnehmen, schubsen, beißen. Mit wachsender Sprache werden Konflikte zunehmend mit Worten ausgetragen.","Die Fachkraft „leiht“ Worte: „Du willst auch den Bagger. Sag: Ich will auch!“","Gefühle benennen (spiegeln) baut einen Gefühlswortschatz auf und hilft bei der Emotionsregulation.","Einfache Konfliktformeln üben: „Stopp!“ mit Handzeichen, „Ich bin dran“, „Gibst du mir …?“","Bilderbücher über Streit und Gefühle, Rollenspiele mit Handpuppen.","Kinder mit wenig Deutsch: Gesten, Bildkarten, Sanduhr als sichtbare Regel – damit sie nicht ständig unterliegen."],k:["fehlende Worte → körperliche Mittel","Worte leihen","Gefühle benennen","Konfliktformeln","Bücher/Rollenspiel","Unterstützung bei wenig Deutsch"]},
+
+{id:"q01",d:"Q",t:"Überblick",q:"Nennen Sie die Querschnittsaufgaben, die in der sächsischen Erzieherausbildung durchgängig zu beachten sind.",a:["Laut sächsischem Lehrplan gehören zum beruflichen Selbstverständnis: Partizipation, Inklusion, Prävention, sprachliche Bildung, Wertevermittlung, Bildung für nachhaltige Entwicklung (BNE) und Förderung der Medienkompetenz.","Weitere übergreifende Themen im Lehrplan: Demokratiebildung, Geschlechtersensibilität, interkulturelle Bildung, rechtliche Grundlagen (UN-KRK, SGB VIII, Datenschutz).","Prüfe in deinem Hefter, welche Liste eure Schule verwendet."],k:["Partizipation","Inklusion","Prävention","sprachliche Bildung","Wertevermittlung","BNE","Medienkompetenz"]},
+{id:"q02",d:"Q",t:"Partizipation",q:"Definieren Sie Partizipation und zeigen Sie, wie 2- bis 4-Jährige beteiligt werden können.",a:["Richard Schröder: Partizipation heißt, Entscheidungen, die das eigene Leben und das der Gemeinschaft betreffen, zu teilen und gemeinsam Lösungen für Probleme zu finden.","Recht: UN-KRK Art. 12 (Meinung des Kindes berücksichtigen), § 8 SGB VIII (Beteiligung), § 45 SGB VIII (Betriebserlaubnis setzt Beteiligungs- und Beschwerdeverfahren voraus).","Stufenmodelle (Hart; Schröder): von Fremdbestimmung und Scheinbeteiligung über Mitwirkung und Mitbestimmung bis zur Selbstbestimmung.","Bei 2–4-Jährigen: Auswahl anbieten (Alternativfragen, Bildkarten), Körpersignale als Meinung ernst nehmen, beim Wickeln fragen, Regeln und Konfliktlösungen mit den Kindern aushandeln, Beschwerden auch nonverbal erkennen (Weinen, Rückzug)."],k:["Definition Schröder","UN-KRK Art. 12","§ 8 und § 45 SGB VIII","Stufenmodell","Umsetzung bei Kleinkindern","Beschwerde"]},
+{id:"q03",d:"Q",t:"Inklusion",q:"Erläutern Sie Inklusion und wenden Sie sie auf Sprache und Konflikte an.",a:["Inklusion: Alle Kinder haben das Recht, gleichberechtigt teilzuhaben; Vielfalt ist normal. Nicht das Kind passt sich an (Integration), sondern die Einrichtung stellt sich auf die Kinder ein.","Grundlage: UN-Behindertenrechtskonvention (in Deutschland seit 2009 in Kraft) und UN-KRK.","Sprache: unterschiedliche Sprachstände, Mehrsprachigkeit, Unterstützte Kommunikation (Gebärden, z. B. GuK nach Etta Wilken; Symbolkarten).","Konflikte: Kinder mit wenig Sprache, Beeinträchtigung oder jüngere Kinder vor ständigem Unterliegen schützen, Ausgrenzung ansprechen.","Index für Inklusion (Booth und Ainscow) zur Weiterentwicklung der Einrichtung."],k:["Teilhabe aller, Vielfalt normal","Abgrenzung Integration","UN-BRK","Bezug Sprache","Bezug Konflikte","Index für Inklusion"]},
+{id:"q04",d:"Q",t:"Prävention",q:"Unterscheiden Sie Präventionsebenen und geben Sie Beispiele zu Konflikten und Sprache.",a:["Primäre Prävention: bevor ein Problem entsteht, für alle (Gefühle benennen, Regeln, sprachanregender Alltag).","Sekundäre Prävention: bei ersten Anzeichen, für gefährdete Kinder (gezielte Beobachtung bei verzögerter Sprache, Elterngespräch, Begleitung eines Kindes, das häufig haut).","Tertiäre Prävention: wenn ein Problem besteht, Folgen mildern (Logopädie begleiten, Förderplan umsetzen).","Verhaltensprävention setzt beim Kind an, Verhältnisprävention bei den Bedingungen (Raum, Material, Gruppengröße).","Gewaltprävention und Kinderschutz gehören ebenfalls dazu."],k:["primär","sekundär","tertiär","Verhaltens-/Verhältnisprävention","Beispiele Konflikt und Sprache"]},
+{id:"q05",d:"Q",t:"Medien",q:"Erläutern Sie Medienkompetenz nach Baacke und beziehen Sie sie auf Sprachbildung mit 2- bis 4-Jährigen.",a:["Dieter Baacke: vier Dimensionen – Medienkritik, Medienkunde, Mediennutzung, Mediengestaltung.","Sprachbildung: Bilderbücher und Bilderbuchkino, Fotos aus dem Kita-Alltag als Erzählanlass, eigene Fotobücher, Hörgeschichten, gemeinsam aufgenommene Lieder.","Digitale Medien gezielt und gemeinsam nutzen und darüber sprechen – nicht als Beschäftigung allein.","Eltern beraten: Bildschirmzeit bei Kleinkindern gering halten, gemeinsam anschauen und darüber reden.","Datenschutz bei Fotos der Kinder."],k:["4 Dimensionen nach Baacke","Beispiele Sprachbildung","gemeinsam statt allein","Elternberatung","Datenschutz"]},
+{id:"q06",d:"Q",t:"BNE",q:"Erklären Sie Bildung für nachhaltige Entwicklung und zeigen Sie einen Bezug zu Kinderkonflikten.",a:["BNE befähigt, die Folgen des eigenen Handelns zu verstehen und verantwortlich zu handeln – ökologisch, sozial und ökonomisch.","Prinzipien laut sächsischem Lehrplan: Visionsorientierung, vernetzendes Lernen, Partizipation.","Bezug Konflikte: Streit um knappe Ressourcen (ein Bagger) ist ein Grundthema von Nachhaltigkeit – Kinder erleben Teilen, Abwechseln, Gerechtigkeit, Rücksicht.","Bezug Sprache: Gespräche und Philosophieren über Natur, Fragen der Kinder aufgreifen."],k:["Definition, 3 Dimensionen","Prinzipien","Bezug Ressourcenkonflikt","Bezug Sprache"]},
+{id:"q07",d:"Q",t:"Werte & Demokratie",q:"Erläutern Sie Wertevermittlung und Demokratiebildung im Zusammenhang mit Konflikten.",a:["Werte werden im Alltag erfahren, nicht belehrt: Fairness, Respekt, Gewaltfreiheit, Hilfsbereitschaft.","Demokratie im Kleinen: Regeln gemeinsam aushandeln, abstimmen (etwa ab 3–4 Jahren, z. B. im Morgenkreis oder in einer Kinderkonferenz), Meinungen anhören, Minderheiten schützen.","Konflikte gewaltfrei lösen ist demokratische Kompetenz: Interessen äußern, zuhören, Kompromisse finden.","Fachkraft als Vorbild: Entscheidungen erklären, Kinder beteiligen, Fehler zugeben."],k:["Werte im Alltag erfahrbar","Regeln aushandeln/abstimmen","gewaltfreie Lösung = Demokratie","Minderheitenschutz","Vorbild"]},
+{id:"q08",d:"Q",t:"Vielfalt",q:"Erläutern Sie Gendersensibilität und vorurteilsbewusste Bildung am Beispiel eines Ausgrenzungskonflikts.",a:["Vorurteilsbewusste Bildung und Erziehung (Anti-Bias; in Deutschland v. a. Projekt Kinderwelten, Petra Wagner) hat vier Ziele: 1. Identität jedes Kindes stärken, 2. Erfahrungen mit Vielfalt ermöglichen, 3. kritisches Nachdenken über Einseitigkeit und Diskriminierung anregen, 4. gemeinsam gegen Diskriminierung aktiv werden.","Gendersensibel: Kinder nicht auf Rollen festlegen, vielfältige Vorbilder in Büchern und Material.","Beispiel „Jungs dürfen nicht Mama sein“: eingreifen, die Gefühle des ausgeschlossenen Kindes ernst nehmen, nachfragen, Gegenbeispiele zeigen, mit den Kindern eine Mitspielregel finden."],k:["4 Ziele Anti-Bias/Kinderwelten","Gendersensibilität","eingreifen bei Diskriminierung","konkrete Reaktion"]},
+{id:"q09",d:"Q",t:"Prüfung",q:"Wie bauen Sie Querschnittsaufgaben sinnvoll in eine Prüfungsantwort ein?",a:["Nicht als Liste am Ende anhängen, sondern dort zeigen, wo sie im Handeln wirken – bei Zielen, Methoden und Begründungen.","Zwei bis drei passende Aufgaben gründlich begründen ist besser als alle zu nennen.","Formel: Maßnahme – Querschnittsaufgabe – Begründung. Beispiel: „Die Kinder wählen per Bildkarte, welches Buch wir anschauen (Partizipation, UN-KRK Art. 12). So erleben sie, dass ihre Meinung zählt, auch wenn sie noch wenig sprechen.“","Zum Schluss kurz reflektieren, welche Querschnittsaufgabe noch stärker berücksichtigt werden könnte."],k:["an konkreter Stelle einbauen","Auswahl statt Liste","Maßnahme – Aufgabe – Begründung","Beispiel","Reflexion"]},
+
+{id:"p01",d:"P",t:"Anforderungsbereiche",q:"Beschreiben Sie die drei Anforderungsbereiche einer Prüfungsaufgabe.",a:["AFB I – Wiedergabe (Reproduktion): Wissen wiedergeben und geübte Verfahren anwenden. Operatoren z. B. nennen, beschreiben, darstellen.","AFB II – Anwenden (Reorganisation und Transfer): Gelerntes auf neue, vergleichbare Fragen übertragen, z. B. den Fall mit Theorie analysieren. Operatoren z. B. erklären, erläutern, analysieren, vergleichen.","AFB III – Problemlösen und Werten: vielschichtige Probleme selbstständig bearbeiten, Lösungen entwickeln, Urteile fällen. Operatoren z. B. beurteilen, bewerten, entwickeln, planen, reflektieren.","Die Bereiche sind nicht scharf getrennt. Für gute Noten zählen vor allem AFB II und III."],k:["AFB I Wiedergabe","AFB II Transfer","AFB III Problemlösen/Werten","Operator-Beispiele","Bedeutung für die Note"]},
+{id:"p02",d:"P",t:"Operatoren",q:"Was unterscheidet „nennen“, „beschreiben“ und „darstellen“?",a:["Nennen: Begriffe oder Fakten ohne Begründung aufzählen. Stichpunkte reichen.","Beschreiben: Sachverhalt in logischer Reihenfolge und Fachsprache wiedergeben – ganze Sätze, noch ohne Deutung.","Darstellen: Sachverhalt veranschaulichen, die Form ist frei (Fließtext, Tabelle, Skizze, Schaubild).","Typischer Fehler: bei „beschreiben“ schon bewerten oder bei „nennen“ seitenlang erklären (kostet Zeit, bringt keine Punkte)."],k:["nennen = ohne Begründung","beschreiben = geordnet, Fachsprache, ohne Deutung","darstellen = veranschaulichen","typischer Fehler"]},
+{id:"p03",d:"P",t:"Operatoren",q:"Was unterscheidet „erklären“ von „erläutern“?",a:["Erklären: einen Sachverhalt auf Gründe, Regeln, Modelle oder Theorien zurückführen (Warum ist das so?).","Erläutern: wie erklären, aber zusätzlich mit Beispielen und weiteren Informationen anschaulich machen.","Aufbau: Aussage – Theorie mit Autor – Beispiel, möglichst aus dem Fall.","Beispiel: „Erläutern Sie Emils Verhalten entwicklungspsychologisch.“ → Autonomiephase (Erikson) erklären und am Fall zeigen."],k:["erklären = auf Theorie/Ursachen zurückführen","erläutern = zusätzlich Beispiele","Aussage – Theorie – Beispiel","Fallbezug"]},
+{id:"p04",d:"P",t:"Operatoren",q:"Wie gehen Sie bei „analysieren“ vor?",a:["Einen Sachverhalt in Bestandteile zerlegen und nach fachlichen Kriterien untersuchen.","Schritte: Kriterien festlegen (z. B. Konfliktart, Ursachen, Eskalationsstufe, Entwicklungsstand) – theoretischen Bezugsrahmen nennen – Kriterium für Kriterium am Fall untersuchen – Ergebnis zusammenfassen.","Mit Belegen aus dem Fall arbeiten (Zitate, Verhalten).","Fehler: den Fall nur nacherzählen."],k:["zerlegen nach Kriterien","Bezugsrahmen nennen","strukturiert mit Fallbelegen","Ergebnis zusammenfassen","nicht nacherzählen"]},
+{id:"p05",d:"P",t:"Operatoren",q:"Was wird bei „begründen“ erwartet?",a:["Eine Entscheidung, Maßnahme oder These mit theoriegeleiteten Argumenten stützen und Ursache-Wirkungs-Zusammenhänge zeigen.","Schritte: Maßnahme benennen – Ursachen und Wirkungen erfassen – Argumente formulieren – fachtheoretisch untermauern.","Satzmuster: „Ich wähle …, weil … Nach [Autor/Modell] … Im Fall zeigt sich das daran, dass …“","Eine Begründung ohne Theorie („weil es den Kindern Spaß macht“) reicht für gute Noten nicht."],k:["Argumente + Theorie","Ursache-Wirkung","Satzmuster","Fallbezug","nicht nur Alltagsbegründung"]},
+{id:"p06",d:"P",t:"Operatoren",q:"Unterscheiden Sie „beurteilen“ und „bewerten“.",a:["Beurteilen: mit Fachwissen ein Sachurteil treffen – Perspektiven fachlich prüfen und eine Einschätzung ableiten (Ist das fachlich angemessen?).","Bewerten: ein begründetes Werturteil abgeben und die eigenen Wertmaßstäbe offenlegen.","Aufbau für beide: Sachverhalt kurz erfassen – Kriterien nennen – Pro und Contra prüfen – klares Urteil mit Begründung.","Fehler: kein eindeutiges Urteil oder ein Urteil ohne Kriterien."],k:["beurteilen = Sachurteil mit Fachwissen","bewerten = Werturteil, Maßstäbe offen","Kriterien","Pro/Contra","klares Urteil"]},
+{id:"p07",d:"P",t:"Operatoren",q:"Wie gehen Sie bei „vergleichen“ vor?",a:["Gemeinsamkeiten und Unterschiede nach Kriterien herausarbeiten und ein Fazit ziehen.","Kriterien selbst festlegen, wenn keine vorgegeben sind (z. B. Ziel, Ablauf, Rolle der Fachkraft, Eignung für 2–4-Jährige).","Eine Tabelle ist oft sinnvoll.","Fehler: beide Modelle nacheinander beschreiben, ohne sie aufeinander zu beziehen."],k:["Kriterien","Gemeinsamkeiten","Unterschiede","Fazit","nicht nur nebeneinander beschreiben"]},
+{id:"p08",d:"P",t:"Operatoren",q:"Was wird bei „entwickeln“ und bei „planen“ erwartet?",a:["Entwickeln: einen Lösungsvorschlag erarbeiten – Sachverhalt analysieren, Ideen sammeln, auf Umsetzbarkeit prüfen, begründet auswählen und darstellen.","Planen (Sozialwesen, sächsische Operatoren): Sachverhalt analysieren und beurteilen, Ziele formulieren, Ressourcen und Rahmenbedingungen berücksichtigen, didaktisch-methodisches Vorgehen beschreiben und theoriegeleitet begründen, ggf. Reflexion bzw. Evaluation beschreiben.","Beides ist AFB III und bringt viele Punkte.","Fehler: Maßnahmen ohne Ziel und ohne Begründung aufzählen."],k:["entwickeln: analysieren – Ideen – prüfen – begründet auswählen","planen: Analyse, Ziele, Ressourcen, Methode + Begründung, Reflexion","AFB III","Fehler vermeiden"]},
+{id:"p09",d:"P",t:"Operatoren",q:"Wie bauen Sie eine Antwort zu „reflektieren“ auf?",a:["Sich anhand von Kriterien mit (eigenem) beruflichem Handeln auseinandersetzen und Schlussfolgerungen ziehen.","Schritte: Handeln kurz analysieren – an Kriterien messen (Ziele erreicht? Haltung? Theorie? Querschnittsaufgaben?) – eigene Haltung einbeziehen – Konsequenzen ableiten.","Satzmuster: „Gelungen ist …, weil … Weniger gelungen …, da … Künftig würde ich …“","Fehler: nur Gefühle schildern („Es hat Spaß gemacht“) ohne Kriterien und Folgerung."],k:["Kriterien","eigene Haltung","gelungen/weniger gelungen","Konsequenzen","nicht nur Gefühle"]},
+{id:"p10",d:"P",t:"Operatoren",q:"Was unterscheidet „diskutieren“ von „Stellung nehmen“?",a:["Diskutieren: Pro- und Contra-Argumente aus verschiedenen Perspektiven abwägen (Kind, Eltern, Fachkraft, Einrichtung) und ein Fazit ziehen.","Stellung nehmen (in den sächsischen Operatoren: positionieren): eine eigene, fachlich fundierte Position beziehen – Haltung reflektieren, Standpunkt formulieren, mit Theorie begründen.","Bei beiden am Ende eine klare Aussage."],k:["diskutieren = mehrperspektivisch Pro/Contra","Stellung nehmen = eigene begründete Position","Theoriebezug","klares Fazit"]},
+{id:"p11",d:"P",t:"Aufbau",q:"Beschreiben Sie den Aufbau einer gelungenen Antwort mit Theorie-Fall-Bezug.",a:["1. Operator und Gegenstand markieren, Teilfragen nummerieren.","2. Kurze Stichpunkt-Gliederung am Rand.","3. Einleitungssatz, der die Aufgabe aufgreift.","4. Theorie: Fachbegriff, Modell, Autor korrekt nennen.","5. Erklärung: was die Theorie aussagt.","6. Fallbezug: konkret mit Namen, Alter und Verhalten aus dem Fall belegen.","7. Folgerung: was das für das pädagogische Handeln bedeutet.","Merkhilfe: Theorie – Erklärung – Fallbezug – Folgerung, ein Absatz je Gedanke."],k:["Operator markieren","Gliederung","Einleitungssatz","Theorie mit Autor","konkreter Fallbezug","Folgerung fürs Handeln"]},
+{id:"p12",d:"P",t:"Aufbau",q:"Woran erkennen Prüfer typischerweise eine gute Antwort?",a:["Operator genau erfüllt (beschreiben ist nicht beurteilen).","Fachbegriffe und Theorien korrekt, mit Autor.","Durchgehender Fallbezug statt allgemeinem Lehrbuchtext.","Maßnahmen konkret, zielbezogen und theoretisch begründet.","Mehrere Perspektiven: Kind, Gruppe, Eltern, Team, Rahmen.","Querschnittsaufgaben und Rechtsbezug sinnvoll eingebaut.","Reflexion und eigenes, begründetes Urteil.","Klar gegliedert, sprachlich sauber. (Typische Orientierung – den Erwartungshorizont legt eure Schule fest.)"],k:["Operator erfüllt","Fachsprache + Autor","Fallbezug","begründete Maßnahmen","mehrere Perspektiven","Querschnitt/Recht","Reflexion/Urteil"]},
+{id:"p13",d:"P",t:"Aufbau",q:"Wie teilen Sie Ihre Zeit in der schriftlichen Prüfung ein?",a:["Situation zweimal lesen, Schlüsselstellen markieren (Alter, Sprache, Verhalten, Zitate).","Alle Aufgaben überfliegen: Operatoren und Punkte notieren.","Zeit nach Punkten verteilen; etwa 10 % Puffer für die Kontrolle.","Mit der sichersten Aufgabe beginnen, Nummerierung deutlich kennzeichnen.","Bei Blockade: Stichpunkte notieren, weitermachen, später zurückkommen.","Zum Schluss: Operatoren abhaken, Fallbezug prüfen, Namen und Fachbegriffe korrekt?"],k:["zweimal lesen + markieren","Operatoren/Punkte notieren","Zeit nach Punkten + Puffer","sichere Aufgabe zuerst","Kontrolle am Ende"]},
+
+{id:"h01",d:"H",t:"Aufbau",q:"Nennen Sie die Schritte einer Handlungsstrategie in der richtigen Reihenfolge.",a:["1. Situationsanalyse: Was ist beobachtbar, wer ist beteiligt? Beobachtung von Interpretation trennen.","2. Problem bzw. Bedarf mit Hypothesen und Theoriebezug: Warum könnte das so sein?","3. Ressourcen und Rahmenbedingungen: Stärken von Kind, Gruppe, Eltern, Team; Zeit, Raum, Material.","4. Ziele: Richtziel – Grobziel – Feinziele (SMART).","5. Maßnahmen: auf Ebene Kind, Gruppe, Eltern, Team/Kooperation – jeweils theoretisch begründet.","6. Umsetzung: wer macht was bis wann?","7. Evaluation und Reflexion: Woran erkenne ich, dass die Ziele erreicht sind? Was passe ich an?","Das entspricht dem sächsischen Operator „planen“ (Sozialwesen)."],k:["Situationsanalyse","Problem + Hypothesen + Theorie","Ressourcen/Rahmen","Ziele","Maßnahmen begründet","Umsetzung","Evaluation/Reflexion"]},
+{id:"h02",d:"H",t:"Analyse",q:"Was gehört in eine gute Situationsanalyse?",a:["W-Fragen: wer, was, wann, wo, wie oft, mit wem?","Beobachtung (Verhalten, Zitate) getrennt von Interpretation: „Emil reißt den Bagger weg“ statt „Emil ist aggressiv“.","Perspektiven: Kind(er), Gruppe, Eltern, Fachkräfte/Team, Einrichtung.","Entwicklungsstand einordnen (Alter, Sprache, sozial-emotional).","Erste Hypothesen formulieren und kennzeichnen („möglicherweise …“)."],k:["W-Fragen","Beobachtung ≠ Interpretation","mehrere Perspektiven","Entwicklungsstand","Hypothesen gekennzeichnet"]},
+{id:"h03",d:"H",t:"Ziele",q:"Formulieren Sie Ziele für eine Handlungsstrategie korrekt (Zielebenen und SMART).",a:["Richtziel: allgemein, langfristig (Emil entwickelt Strategien zur gewaltfreien Konfliktlösung).","Grobziel: mittelfristig, konkreter (Emil äußert in Konflikten seine Wünsche mit Worten).","Feinziel: konkret und überprüfbar, SMART: spezifisch, messbar, attraktiv/akzeptiert, realistisch, terminiert. Beispiel: „Emil nutzt in den nächsten vier Wochen in mindestens drei beobachteten Besitzkonflikten das Stoppzeichen oder den Satz ‚Ich will auch‘.“","Ziele aus Sicht des Kindes formulieren und an Ressourcen anknüpfen.","Ziele können auch Gruppe, Eltern oder Team betreffen."],k:["Richtziel","Grobziel","Feinziel","SMART erklärt","Beispiel","aus Sicht des Kindes"]},
+{id:"h04",d:"H",t:"Maßnahmen",q:"Wie stellen Sie Maßnahmen in einer Handlungsstrategie dar, damit sie Punkte bringen?",a:["Je Maßnahme: was genau, wer, wann/wie oft, welches Ziel?","Theoretische Begründung (Modell/Autor) und Bezug zum Fall.","Mehrere Ebenen: Kind (Worte leihen), Gruppe (Regeln, Material), Eltern (Gespräch, Austausch), Team (Absprachen), Kooperationspartner (Logopädie, Fachberatung).","Querschnittsaufgaben dort einbauen, wo sie wirken.","Lieber drei gut begründete Maßnahmen als zehn aufgezählte."],k:["konkret: was, wer, wann","Zielbezug","Theoriebegründung","mehrere Ebenen","Querschnittsaufgaben","Qualität vor Menge"]},
+{id:"h05",d:"H",t:"Evaluation",q:"Wie planen Sie Evaluation und Reflexion einer Handlungsstrategie?",a:["Indikatoren aus den Feinzielen ableiten: Woran sehe ich es?","Methoden: gezielte Beobachtung, Beobachtungsbogen, Strichliste, Fotos/Lerngeschichte, Gespräche mit Kind, Eltern, Team.","Zeitpunkt festlegen (z. B. nach vier Wochen).","Reflexionsfragen: Ziel erreicht? Was hat gewirkt, was nicht? Wie war meine Haltung? Was passe ich an?","Ergebnis dokumentieren und mit Eltern und Team besprechen."],k:["Indikatoren","Methoden","Zeitpunkt","Reflexionsfragen","Dokumentation/Austausch"]},
+{id:"h06",d:"H",t:"Fehler",q:"Nennen Sie typische Fehler bei Handlungsstrategien in Prüfungen.",a:["Situation nur nacherzählt statt analysiert.","Interpretation als Tatsache dargestellt („Das Kind ist aggressiv“).","Ziele nicht überprüfbar oder aus Sicht der Fachkraft formuliert.","Maßnahmen ohne Begründung und ohne Zielbezug.","Nur das Kind im Blick; Gruppe, Eltern und Team fehlen.","Keine Evaluation.","Theorie allgemein wiedergegeben, aber nicht auf den Fall bezogen."],k:["Nacherzählung","Interpretation als Fakt","Ziele nicht SMART","Maßnahmen unbegründet","Perspektiven fehlen","keine Evaluation","kein Fallbezug"]}
+];
+
+const OPS=[
+{o:"nennen",a:"I",d:"Begriffe oder Sachverhalte ohne Begründung aufzählen.",s:["Wesentliches sammeln","knapp und unkommentiert wiedergeben"],y:"Stichpunkte oder kurze Aufzählung reichen.",x:"Nennen Sie vier Ursachen für Konflikte unter Kleinkindern."},
+{o:"beschreiben",a:"I",d:"Einen Sachverhalt geordnet und in Fachsprache wiedergeben, ohne zu deuten.",s:["Merkmale erfassen","Abläufe und Zusammenhänge ordnen","in ganzen Sätzen fachsprachlich wiedergeben"],y:"„Zunächst … Anschließend … Dabei …“",x:"Beschreiben Sie den Sprachstand von Aylin."},
+{o:"darstellen",a:"I",d:"Einen Sachverhalt veranschaulichen; die Form wählst du passend (Text, Tabelle, Skizze).",s:["Gegenstand benennen","passende Form wählen","strukturiert umsetzen"],y:"Bei Modellen mit Stufen hilft eine Skizze oder Tabelle.",x:"Stellen Sie das Eskalationsmodell nach Glasl dar."},
+{o:"definieren",a:"I",d:"Die wesentlichen Merkmale eines Begriffs festlegen.",s:["Oberbegriff nennen","kennzeichnende Merkmale angeben","ggf. abgrenzen"],y:"„X ist ein …, das/der …“",x:"Definieren Sie den Begriff Late Talker."},
+{o:"zusammenfassen",a:"I",d:"Das Wesentliche knapp herausstellen.",s:["Inhalt erfassen","Wesentliches herausfiltern","kurz in eigenen Worten wiedergeben"],y:"Keine eigenen Bewertungen einfügen.",x:"Fassen Sie die Sicht des Vaters zusammen."},
+{o:"erklären",a:"II",d:"Einen Sachverhalt auf Regeln, Modelle oder Theorien zurückführen.",s:["Merkmale beschreiben","Ursachen und Wirkungen zeigen","auf Modell oder Theorie beziehen"],y:"„Dies lässt sich mit … erklären, denn …“",x:"Erklären Sie Emils Verhalten entwicklungspsychologisch."},
+{o:"erläutern",a:"II",d:"Wie erklären, zusätzlich mit Beispielen und weiteren Informationen veranschaulichen.",s:["wie erklären","Teilaspekte an Beispielen aus dem Fall zeigen"],y:"„… Im Fall zeigt sich das daran, dass …“",x:"Erläutern Sie zwei Modellierungstechniken an Beispielen aus der Situation."},
+{o:"analysieren",a:"II",d:"Einen Sachverhalt in Bestandteile zerlegen und nach fachlichen Kriterien untersuchen.",s:["Kriterien festlegen","theoretischen Bezugsrahmen nennen","strukturiert mit Fallbelegen untersuchen","Ergebnis zusammenfassen"],y:"Zwischenüberschriften je Kriterium helfen.",x:"Analysieren Sie den Konflikt zwischen Emil und Aylin."},
+{o:"vergleichen",a:"II",d:"Gemeinsamkeiten und Unterschiede nach Kriterien herausarbeiten.",s:["Kriterien festlegen","Gemeinsamkeiten","Unterschiede","Fazit"],y:"Tabelle mit Kriterien als Zeilen ist oft am klarsten.",x:"Vergleichen Sie die EZEL-Methode mit den HighScope-Schritten."},
+{o:"einordnen",a:"II",d:"Einen Sachverhalt in ein vorgegebenes System oder Modell einsortieren und Zusammenhänge zeigen.",s:["Ordnungsmodell erfassen","Sachverhalt zuordnen","Zuordnung mit Fallbelegen begründen"],y:"„Die Situation entspricht Stufe …, weil …“",x:"Ordnen Sie den Konflikt einer Eskalationsstufe nach Glasl zu."},
+{o:"charakterisieren",a:"II",d:"Typische Merkmale und Eigenheiten beschreiben.",s:["typische Merkmale erkennen","ausgewählte Merkmale auf den Gegenstand bezogen formulieren"],y:"Nur kennzeichnende Merkmale, nicht alles.",x:"Charakterisieren Sie die Gruppensituation nach den Neuaufnahmen."},
+{o:"ableiten",a:"II",d:"Aus Merkmalen oder Ergebnissen sachgerecht Schlüsse ziehen.",s:["Informationen in Beziehung setzen","Folgerung ziehen","Ergebnis formulieren"],y:"„Daraus folgt …“",x:"Leiten Sie aus Ihrer Analyse Ziele für Mio ab."},
+{o:"interpretieren",a:"II",d:"Eine Aussage, Beobachtung oder Grafik deuten.",s:["Sachverhalt erfassen","wichtige Informationen herausfiltern","Zusammenhänge erklären","Deutung formulieren"],y:"Deutung als solche kennzeichnen: „Das deutet darauf hin, dass …“",x:"Interpretieren Sie Aylins Äußerung „Meins! Aylin baggern!“."},
+{o:"begründen",a:"II–III",d:"Eine Entscheidung oder Maßnahme mit theoriegeleiteten Argumenten stützen und Ursache-Wirkung zeigen.",s:["Maßnahme oder Aussage benennen","Ursachen und Wirkungen erfassen","Argumente formulieren","fachtheoretisch untermauern"],y:"„…, weil … Nach … Im Fall …“",x:"Begründen Sie Ihre Methodenwahl."},
+{o:"beurteilen",a:"III",d:"Mit Fachwissen und fachlichen Methoden ein Sachurteil fällen.",s:["Perspektiven betrachten","fachlich prüfen","Urteil ableiten und formulieren"],y:"„Aus fachlicher Sicht ist … angemessen, da … Kritisch ist …“",x:"Beurteilen Sie die Reaktion der Kollegin."},
+{o:"bewerten",a:"III",d:"Ein begründetes Werturteil fällen und die eigenen Wertmaßstäbe offenlegen.",s:["Sachverhalt erfassen","Kriterien bzw. Wertmaßstäbe nennen","Sachverhalt daran prüfen","begründet Stellung beziehen"],y:"„Mein Maßstab ist … Daran gemessen …“",x:"Bewerten Sie den Wunsch des Vaters, zu Hause nur noch Deutsch zu sprechen."},
+{o:"diskutieren",a:"III",d:"Sich argumentativ und aus mehreren Perspektiven mit einem Sachverhalt auseinandersetzen.",s:["Pro- und Contra-Argumente sammeln","aus Perspektiven abwägen","Fazit formulieren"],y:"Perspektiven: Kind, Eltern, Fachkraft, Einrichtung.",x:"Diskutieren Sie, ob Fachkräfte in Besitzkonflikte eingreifen sollten."},
+{o:"entwickeln",a:"III",d:"Einen Lösungsvorschlag erarbeiten.",s:["Sachverhalt analysieren","Ideen sammeln","auf Umsetzbarkeit prüfen","begründet auswählen und darstellen"],y:"Je Vorschlag: was, wer, wann, warum.",x:"Entwickeln Sie zwei sprachfördernde Maßnahmen für Aylin."},
+{o:"planen",a:"III",d:"Eine konkrete Vorgehensweise zum Erreichen eines Ziels entwerfen (Sozialwesen).",s:["Sachverhalt analysieren und beurteilen","Ziele formulieren","Ressourcen und Rahmenbedingungen berücksichtigen","methodisches Vorgehen beschreiben und theoriegeleitet begründen","ggf. Reflexion bzw. Evaluation beschreiben"],y:"Das ist der Aufbau einer Handlungsstrategie.",x:"Planen Sie eine Bilderbuchbetrachtung für vier Kinder zwischen 2 und 4 Jahren."},
+{o:"reflektieren",a:"III",d:"Sich anhand von Kriterien mit beruflichem Handeln auseinandersetzen und Schlüsse ziehen.",s:["Handeln analysieren","an Kriterien und eigener Haltung messen","Konsequenzen für das eigene Handeln ableiten"],y:"„Gelungen ist … Weniger gelungen … Künftig würde ich …“",x:"Reflektieren Sie Ihre Rolle im Gespräch mit dem Vater."},
+{o:"Stellung nehmen",a:"III",d:"Eine eigene, fachlich begründete Position beziehen (in der sächsischen Liste: positionieren).",s:["Sachverhalt analysieren","eigene Haltung reflektieren","Standpunkt formulieren und fachlich begründen"],y:"„Ich vertrete die Position, dass … Dafür spricht …“",x:"Nehmen Sie Stellung zur Aussage „Kinder müssen Streit allein lösen.“"},
+{o:"prüfen",a:"II–III",d:"Einen Sachverhalt nach vorgegebenen Kriterien kontrollieren und das Ergebnis formulieren.",s:["Prüfkriterien festlegen","Prüfung durchführen","Ergebnis formulieren"],y:"Kriterium für Kriterium: erfüllt / nicht erfüllt, weil …",x:"Prüfen Sie, ob die Ziele SMART formuliert sind."}
+];
+
+const CASES=[
+{id:"f1",title:"Der Bagger",tags:"LF 2 + LF 4",sit:"Kita in Dresden, altersgemischte Gruppe mit 14 Kindern von 2 bis 4 Jahren, zwei Fachkräfte. Vormittag im Garten. Emil (2;8 Jahre) spielt seit einer Weile in der Sandkiste mit dem großen gelben Bagger, dem einzigen der Gruppe. Aylin (3;4 Jahre) wächst mit Türkisch und Deutsch auf und besucht die Kita seit fünf Monaten. Im Deutschen spricht sie meist in Ein- und Zweiwortäußerungen. Sie kommt dazu, zeigt auf den Bagger und sagt: „Meins! Aylin baggern!“ Emil hält den Bagger fest und schreit „Nein!“. Aylin zieht am Bagger, Emil haut ihr auf die Hand. Aylin schubst Emil, er fällt in den Sand und weint. Ihre Kollegin ruft von der Terrasse: „Ihr müsst teilen! Sonst kommt der Bagger weg!“ Beide Kinder schauen zu Ihnen.",
+tasks:[
+{op:"beschreiben",a:"I",x:"Beschreiben Sie die Situation aus der Sicht beider Kinder.",p:["Emils Sicht: spielt schon länger, will weiterspielen","Aylins Sicht: will mitspielen, hat wenig deutsche Worte dafür","Gefühle beider benannt (Wut, Frust, Schmerz)","beschreibend, noch ohne Bewertung","Belege aus dem Text (Zitate)"]},
+{op:"analysieren",a:"II",x:"Analysieren Sie den Konflikt unter Einbezug des Entwicklungsstands beider Kinder.",p:["Konfliktart: interpersonal, Verteilungs- bzw. Besitzkonflikt","Ursachen auf mehreren Ebenen (Kind, Interaktion, Rahmen: nur ein Bagger)","Besitzkonflikte typisch ab 2 Jahren, Autonomiephase (Erikson)","Sprachstand: Aylin im sukzessiven Zweitspracherwerb; fehlende Worte → körperliche Mittel","Eskalation: etwa Glasl-Stufe 3 (Taten statt Worte)","Ergebnis zusammengefasst"]},
+{op:"erläutern",a:"II",x:"Erläutern Sie ein Modell zur Begleitung von Kinderkonflikten und übertragen Sie es auf die Situation.",p:["Modell korrekt benannt (z. B. EZEL oder HighScope) mit Quelle","alle Schritte erklärt","zuerst stoppen und Emil trösten","Gefühle beider spiegeln, Worte anbieten","Lösung mit den Kindern (abwechseln mit Sanduhr, zweites Fahrzeug, gemeinsam baggern)","Nachbegleitung"]},
+{op:"entwickeln",a:"III",x:"Entwickeln Sie zwei Maßnahmen der alltagsintegrierten Sprachbildung, die beide Kinder befähigen, Konflikte sprachlich zu lösen. Begründen Sie diese.",p:["Maßnahme 1 konkret (z. B. Konfliktsätze und Stoppzeichen einführen, Worte leihen)","Maßnahme 2 konkret (z. B. Bilderbuch zu Streit/Gefühlen dialogisch, Handpuppenspiel)","Modellierungstechniken genannt (korrektives Feedback, Expansion)","Mehrsprachigkeit berücksichtigt (Gesten, Bildkarten, Familiensprache wertschätzen)","theoretische Begründung (Interaktionismus/Bruner, Zone der nächsten Entwicklung, Sprachvorbild)","Zielbezug"]},
+{op:"beurteilen",a:"III",x:"Beurteilen Sie die Reaktion der Kollegin.",p:["Kriterien benannt (Schutz, Lernchance, Partizipation, Entwicklungsstand)","positiv: nimmt Konflikt wahr, will ihn beenden","kritisch: aus der Ferne, Drohung, Lösung vorgegeben, Gefühle übergangen","„Teilen“ für 2–3-Jährige schwer umsetzbar; verletztes Kind zuerst versorgen","klares Urteil mit Alternative","Querschnitt: Partizipation (UN-KRK Art. 12)"]}
+]},
+{id:"f2",title:"Mio beißt",tags:"LF 2 + LF 4 + Handlungsstrategie",sit:"Krippenbereich, Gruppe mit 10 Kindern zwischen 1;6 und 3 Jahren. Mio (2;3 Jahre) ist seit vier Monaten in der Kita. Er spricht nach Ihrer Beobachtung etwa 20 Wörter („Mama“, „Auto“, „da“, „nein“) und bildet keine Wortkombinationen. Aufforderungen wie „Hol deine Schuhe“ versteht er meist. In den letzten drei Wochen hat Mio fünfmal andere Kinder gebissen, meist im Gedränge vor dem Mittagessen und wenn ihm jemand etwas wegnimmt. Heute hat er Lotta (2;0) in den Arm gebissen. Lottas Vater ist empört: „Ich will wissen, wer das war! Das Kind gehört raus aus der Gruppe!“ Im Team sind die Meinungen geteilt; eine Kollegin will Mio in solchen Situationen auf einen „Nachdenkstuhl“ setzen.",
+tasks:[
+{op:"nennen",a:"I",x:"Nennen Sie mögliche Ursachen für Mios Beißen.",p:["Frust ohne sprachliche Ausdrucksmittel","Enge, Überforderung, Hunger vor dem Essen","Besitzkonflikte (Wegnehmen)","ggf. Zahnen, Kontaktwunsch, Ausprobieren","neue Umgebung/Eingewöhnung"]},
+{op:"erläutern",a:"II",x:"Erläutern Sie den Zusammenhang zwischen Mios Sprachentwicklung und seinem Verhalten.",p:["Late-Talker-Kriterien auf Mio angewendet","Sprachverständnis vorhanden – Ressource","fehlende Worte → körperliche Mittel","Sprachbaum/Voraussetzungen (Hören abklären)","keine Diagnose durch die Fachkraft"]},
+{op:"entwickeln",a:"III",x:"Entwickeln Sie eine Handlungsstrategie für Mio.",p:["Situationsanalyse mit systematischer Beobachtung (wann, wo, wer)","SMART-Ziel (z. B. nutzt Stoppzeichen oder „Nein“)","Kind: Worte und Gesten leihen, Parallelsprechen, Nähe in kritischen Situationen","Rahmen: Gedränge vor dem Essen entzerren, Material doppelt","Eltern von Mio: wertschätzendes Gespräch, Empfehlung Kinderarzt/Logopädie","Team: einheitliches Vorgehen","Evaluation"]},
+{op:"darstellen",a:"I–II",x:"Stellen Sie dar, wie Sie das Gespräch mit Lottas Vater führen.",p:["Ärger anerkennen, aktiv zuhören","Ich-Botschaften, sachlich über Verletzung und Versorgung informieren","Datenschutz: Mios Namen nicht nennen","Beißen als entwicklungstypisch erklären, Maßnahmen der Kita darstellen","Interessen statt Positionen: Sicherheit für Lotta","Vereinbarung/Folgegespräch, Leitung informieren"]},
+{op:"bewerten",a:"III",x:"Bewerten Sie den Vorschlag des „Nachdenkstuhls“.",p:["Maßstäbe offengelegt (Kinderrechte, Entwicklungsstand, Bindung, Gewaltfreiheit)","Zweijährige können über Vergangenes kaum nachdenken","beschämend/ausgrenzend; § 1631 Abs. 2 BGB: Recht auf gewaltfreie Erziehung, seelische Verletzungen unzulässig","fördert weder Sprache noch Alternativen","klares Urteil + Alternative"]}
+]},
+{id:"f3",title:"Bilderbuchzeit",tags:"LF 4 + Planung",sit:"Altersgemischte Gruppe (2–4 Jahre). Für nächste Woche planen Sie eine Bilderbuchbetrachtung mit vier Kindern. Ben (2;6) spricht in Zwei- bis Dreiwortsätzen und zeigt gern auf Bilder. Malak (3;2) wächst mit Arabisch und Deutsch auf, versteht viel Deutsch, spricht in der Kita aber noch wenig. Finn (3;10) erzählt viel und unterbricht oft. Hanna (3;5) ist sehr zurückhaltend und spricht in der Gruppe kaum. Die Kinder interessieren sich gerade für Tiere auf dem Bauernhof.",
+tasks:[
+{op:"beschreiben",a:"I",x:"Beschreiben Sie den Sprachstand, den Sie bei Kindern im Alter von Ben und Finn typischerweise erwarten.",p:["etwa 2½ Jahre: Mehrwortsätze, Ich-Gebrauch, Übergeneralisierungen","knapp 4 Jahre: Nebensätze, Erzählen, Perfekt","Aussprache: s/sch/Konsonantenverbindungen noch in Entwicklung","Verständnis vor Produktion","Fachbegriffe der Sprachebenen"]},
+{op:"planen",a:"III",x:"Planen Sie die Bilderbuchbetrachtung nach der Methode des Dialogischen Lesens.",p:["Ziele (Grob- und Feinziele) für Gruppe und einzelne Kinder","Buchauswahl begründet (Bauernhof, klare Bilder, wenig Text, ggf. zweisprachig)","Rahmen: ruhiger Ort, kurze Dauer, Sitzordnung","Ablauf: Einstieg (z. B. Tierfigur), Hauptteil mit PEER/CROWD, Abschluss","Differenzierung (Alternativfragen für Ben/Malak, Aufgabe für Finn, Schutz für Hanna)","Reflexion/Evaluation vorgesehen"]},
+{op:"begründen",a:"II–III",x:"Begründen Sie Ihre Planung theoretisch.",p:["Interaktionismus (Bruner: LASS, Formate)","Zone der nächsten Entwicklung/Scaffolding","Modellierungstechniken","Sächsischer Bildungsplan: kommunikative Bildung, Kind als Akteur","Dialogisches Lesen (Whitehurst) fördert Wortschatz und Erzählen"]},
+{op:"erläutern",a:"II",x:"Erläutern Sie, wie Sie zwei Querschnittsaufgaben einbeziehen.",p:["Partizipation: Kinder wählen Buch oder Tiere, bestimmen Tempo","Inklusion/Mehrsprachigkeit: Tiernamen auf Arabisch erfragen, Familiensprache wertschätzen","oder BNE bzw. Medienbildung schlüssig eingebaut","an konkreten Planungsschritten gezeigt","begründet"]},
+{op:"entwickeln",a:"III",x:"Entwickeln Sie Kriterien, mit denen Sie die Durchführung reflektieren.",p:["Kriterien aus den Zielen (Redeanteile, Äußerungen von Malak und Hanna)","eigenes Handeln: Wartezeit, offene Fragen, Modellierung","Gruppendynamik (Finn)","Erhebungsmethode (Beobachtung, Notizen, Kollegin)","Konsequenzen für die nächste Betrachtung"]}
+]},
+{id:"f4",title:"Du darfst nicht mitspielen",tags:"LF 2 + Querschnitt",sit:"Im Rollenspielbereich spielen Lena (4;1) und Sophie (4;0) „Familie“. Jonas (3;11) kommt dazu und will die Mama sein. Lena sagt: „Jungs dürfen nicht Mama sein! Geh weg!“ Sophie lacht. Jonas steht still da und geht dann in die Ecke. Ihnen fällt auf, dass das seit einer Woche öfter passiert. Seit September sind sieben neue Kinder in die Gruppe gekommen; es gibt allgemein mehr Streit um Rollen und Spielbereiche.",
+tasks:[
+{op:"einordnen",a:"II",x:"Ordnen Sie die Gruppensituation in ein Modell der Gruppenentwicklung ein.",p:["Modell benannt (Tuckman oder Bernstein/Lowy)","Phasen korrekt","Zuordnung: Storming bzw. Machtkampf durch Neuaufnahmen","Begründung mit Belegen aus dem Fall"]},
+{op:"erklären",a:"II",x:"Erklären Sie die Situation zwischen Lena und Jonas mithilfe eines Kommunikationsmodells.",p:["Modell korrekt (Schulz von Thun oder Watzlawick)","Seiten bzw. Axiome korrekt","Anwendung: Beziehungsbotschaft „du gehörst nicht dazu“, Appell „geh weg“","Jonas’ Rückzug erklärt"]},
+{op:"beurteilen",a:"III",x:"Beurteilen Sie, ob und wie Sie eingreifen.",p:["Kriterien: Ausgrenzung, geschlechtsbezogene Abwertung, Wohl von Jonas, Lernchance","Urteil: eingreifen, weil wiederholt und diskriminierend","Art: Jonas’ Gefühle anerkennen, Mädchen befragen, nicht beschämen","Begründung mit vorurteilsbewusster Bildung (Kinderwelten)","Lösung mit den Kindern aushandeln"]},
+{op:"entwickeln",a:"III",x:"Entwickeln Sie Maßnahmen auf Gruppenebene.",p:["Mitspielregeln mit den Kindern erarbeiten (Kinderkonferenz, Partizipation)","Bücher und Material mit vielfältigen Rollenbildern","Rollenspiele/Handpuppen zum Thema Ausgrenzung","neue Kinder einbinden: Patenschaften, Kleingruppen","Begründung (Gruppenphase, Demokratiebildung, Gender)"]},
+{op:"reflektieren",a:"III",x:"Reflektieren Sie Ihre eigene Haltung zu Geschlechterrollen.",p:["eigene Prägungen benannt","Wirkung auf Kinder (Vorbild, Sprache, Material)","Kriterien (Gendersensibilität, Anti-Bias)","Konsequenzen fürs Handeln"]}
+]},
+{id:"f5",title:"Nur noch Deutsch?",tags:"LF 4 + Elternkonflikt",sit:"Beim Entwicklungsgespräch sagt der Vater von Nikita (3;0): „Zu Hause sprechen wir Russisch. Wir wollen jetzt aber nur noch Deutsch mit ihm reden, damit er in der Schule keine Probleme hat. Bitte sprechen Sie mit ihm auch nicht über Russisch.“ Nikita versteht Deutsch gut, spricht es aber noch in kurzen Sätzen. Russisch spricht er laut den Eltern sehr viel. Ihre Kollegin findet den Vorschlag des Vaters gut.",
+tasks:[
+{op:"erläutern",a:"II",x:"Erläutern Sie Nikitas Spracherwerb fachlich.",p:["sukzessiver Zweitspracherwerb","Erstsprache als Grundlage","kurze Sätze im Deutschen sind im Erwerbsprozess normal","Sprachmischen normal"]},
+{op:"bewerten",a:"III",x:"Bewerten Sie den Wunsch des Vaters.",p:["Maßstäbe offengelegt (Kindeswohl, Fachwissen, Elternrecht)","Erstsprache aufgeben: Eltern sprechen ihre schwächere Sprache, weniger reicher Input, Bindung und Identität","Mehrsprachigkeit als Ressource, keine Ursache für Störungen","Sorge des Vaters anerkannt","klares, begründetes Urteil"]},
+{op:"entwickeln",a:"III",x:"Entwickeln Sie einen Gesprächsverlauf, der den Konflikt mit dem Vater konstruktiv löst.",p:["Sorge anerkennen, aktiv zuhören","Interessen statt Positionen: gemeinsames Ziel guter Schulstart","fachliche Information verständlich, ohne Belehrung","Vorschlag: Familie spricht ihre stärkste Sprache, Kita stärkt Deutsch","Vereinbarung + Folgetermin","Respekt vor dem Elternrecht, Erziehungspartnerschaft"]},
+{op:"diskutieren",a:"III",x:"Diskutieren Sie die Haltung der Kollegin.",p:["Pro: Elternwunsch respektieren, Deutsch ist wichtig","Contra: Fachwissen spricht dagegen, Identität, interkulturelle Bildung","Teamkonflikt ansprechen (Ich-Botschaften, Konzeption)","Fazit"]}
+]}
+];
+
+const PLAN=[
+{t:"Prüfungsbasis",d:"Seite Operatoren durcharbeiten, Karten „Operatoren & Aufbau“; Konflikt-Grundlagen (Definition, Arten, Ursachen)."},
+{t:"Konfliktmodelle",d:"Glasl, Thomas/Kilmann, Gordon, GFK, Harvard, Schulz von Thun, Watzlawick; Fall 1 bearbeiten."},
+{t:"Konflikte begleiten",d:"EZEL, HighScope, Eingreifen, Beißen, Eltern- und Teamkonflikte; Fall 4."},
+{t:"Sprachentwicklung",d:"Meilensteine 2–4, Sprachebenen, Sprachbaum, Theorien, Late Talker, Stottern."},
+{t:"Sprachbildung",d:"Modellierungstechniken, Dialogisches Lesen, Sustained Shared Thinking, Mehrsprachigkeit, Beobachtung; Fall 3."},
+{t:"Querschnitt + Handlungsstrategie",d:"Querschnittsaufgaben, Schema Handlungsstrategie; Fall 2 und Fall 5."},
+{t:"Generalprobe",d:"Nur fällige und schwache Karten, einen Fall auf Zeit schreiben, Unterlagen packen, früh schlafen."}
+];
+
+const CHECK=[
+{g:"Vorher",i:[["v1","Klären: Welche Hilfsmittel sind erlaubt, wie lange dauert die Prüfung, wie viele Aufgaben?"],["v2","Hefter mit den Karten abgleichen: Was eure Lehrkraft betont hat, zuerst wiederholen"],["v3","Mindestens zwei Prüfungsfälle komplett schriftlich bearbeitet"],["v4","Am Abend vorher nur noch fällige Karten, kein neuer Stoff, früh schlafen"],["v5","Stifte, Uhr, Ausweis, Getränk und etwas zu essen eingepackt"]]},
+{g:"In der Prüfung",i:[["p1","Situation zweimal lesen, Alter, Sprache, Verhalten und Zitate markieren"],["p2","Bei jeder Aufgabe Operator einkreisen und AFB erkennen"],["p3","Zeit nach Punkten einteilen, Puffer für Kontrolle lassen"],["p4","Kurze Gliederung vor jeder längeren Antwort"],["p5","Jeder Absatz: Theorie – Erklärung – Fallbezug – Folgerung"],["p6","Querschnittsaufgaben an passender Stelle einbauen, nicht anhängen"],["p7","Mehrere Perspektiven: Kind, Gruppe, Eltern, Team, Rahmen"]]},
+{g:"Am Ende",i:[["e1","Alle Teilaufgaben beantwortet?"],["e2","Operatoren erfüllt (bei „beurteilen“ ein klares Urteil)?"],["e3","Namen aus dem Fall und Fachbegriffe richtig geschrieben?"]]}
+];
+
+const TPL=`1. Situationsanalyse
+   - Beobachtung (wer, was, wann, wo, wie oft):
+   - Entwicklungsstand (Alter, Sprache, sozial-emotional):
+   - Perspektiven: Kind / Gruppe / Eltern / Team / Einrichtung:
+2. Problem und Hypothesen
+   - Möglicherweise …, weil … (Theorie, Autor):
+3. Ressourcen und Rahmen
+   - Kind / Gruppe / Eltern / Team / Raum, Zeit, Material:
+4. Ziele
+   - Richtziel:
+   - Grobziel:
+   - Feinziel (SMART):
+5. Maßnahmen (je: was, wer, wann, Ziel, Begründung)
+   - Kind:
+   - Gruppe / Rahmen:
+   - Eltern:
+   - Team / Kooperation:
+   - Querschnittsaufgaben:
+6. Umsetzung (wer, was, bis wann)
+7. Evaluation und Reflexion
+   - Indikatoren, Methode, Zeitpunkt:
+   - Was passe ich an?`;
+
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DAY=864e5, MIN=6e4;
+const INT=[0,10*MIN,DAY,2*DAY,3*DAY,5*DAY];
+const KEY="lernkartei-lf2-lf4-v1";
+const APP_VERSION="1.1";
+const ART=!!window.claude;
+const byId={};for(const c of C)byId[c.id]=c;
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return ymd(new Date())}
+function pdate(s){const p=String(s).split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
+function fmt(d,o){return d.toLocaleDateString("de-DE",o||{weekday:"short",day:"2-digit",month:"2-digit"})}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- Zustand ---------- */
+function blank(){return {v:1,exam:"2026-12-14",cards:{},cases:{},checks:{},log:{},t:0,exp:0}}
+let hadLocal=false;
+function load(){try{const raw=localStorage.getItem(KEY);hadLocal=raw!==null;const r=JSON.parse(raw);if(r&&r.v===1)return Object.assign(blank(),r)}catch(e){}return blank()}
+let S=load();
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.t=Date.now();saveLocal();queueRemote();queueBackup()}
+function st(id){return S.cards[id]||{b:0,d:0,n:0,t:0}}
+
+/* ---------- Konto-Sync (db) ---------- */
+let ref=null,remoteReady=false,rTimer=null;
+function setSync(t){const el=$("#sync");if(el)el.textContent=t}
+function slim(){const cases={};for(const k in S.cases){const c=S.cases[k];cases[k]={p:c.p||{},t:c.t||0}}return {v:1,exam:S.exam,cards:S.cards,cases:cases,checks:S.checks,log:S.log,t:S.t}}
+function queueRemote(){if(!ref||!remoteReady)return;clearTimeout(rTimer);rTimer=setTimeout(async()=>{try{await ref.set(slim());setSync("Fortschritt mit deinem Konto gespeichert")}catch(e){setSync("Fortschritt auf diesem Gerät gespeichert")}},1500)}
+function merge(r){
+  if(!r||r.v!==1)return;
+  const rc=r.cards||{};for(const id in rc){const a=S.cards[id],b=rc[id];if(b&&(!a||(b.t||0)>(a.t||0)))S.cards[id]=b}
+  const rs=r.cases||{};for(const id in rs){const a=S.cases[id]||{},b=rs[id];if(!b)continue;
+    if((b.t||0)>(a.t||0))S.cases[id]=Object.assign({},a,{p:b.p||{},t:b.t},b.ans?{ans:b.ans}:{});
+    else if(b.ans&&!a.ans)S.cases[id]=Object.assign({},a,{ans:b.ans});}
+  const rl=r.log||{};for(const d in rl)S.log[d]=Math.max(S.log[d]||0,rl[d]||0);
+  S.exp=Math.max(S.exp||0,r.exp||0);
+  if((r.t||0)>(S.t||0)){if(r.exam)S.exam=r.exam;S.checks=Object.assign({},r.checks||{});S.t=r.t}
+  saveLocal();
+}
+(async()=>{
+  try{
+    const W=window.claude;
+    if(!W||typeof W.use!=="function")return;
+    const db=await W.use("db");const user=await W.use("user");
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    ref=db.collection("data/users/"+id).doc("lernstand");
+    let answered=false;const tm=setTimeout(()=>{if(!answered)setSync("Konto antwortet nicht – auf diesem Gerät gespeichert")},10000);
+    const snap=await ref.get();answered=true;clearTimeout(tm);
+    if(snap.exists){merge(snap.data());renderAll()}
+    else if(snap.metadata&&snap.metadata.fromCache){setSync("Fortschritt auf diesem Gerät gespeichert");return}
+    remoteReady=true;setSync("Fortschritt wird mit deinem Konto synchronisiert");
+  }catch(e){setSync("Fortschritt auf diesem Gerät gespeichert")}
+})();
+
+/* ---------- Planung ---------- */
+function daysLeft(){return Math.round((pdate(S.exam)-pdate(today()))/DAY)}
+function introducedToday(){const t=today();return C.filter(c=>st(c.id).f===t).length}
+function newQuota(){
+  const fresh=C.filter(c=>!st(c.id).b).length, intro=introducedToday(), dl=daysLeft();
+  if(dl<=1)return fresh;
+  return Math.max(0,Math.ceil((fresh+intro)/(dl-1))-intro);
+}
+function dueCount(list){const now=Date.now();return (list||C).filter(c=>{const s=st(c.id);return s.b>0&&s.d<=now}).length}
+function mastery(list){if(!list.length)return 0;let s=0;for(const c of list)s+=Math.min(st(c.id).b||0,4)/4;return s/list.length}
+
+/* ---------- START ---------- */
+function renderStart(){
+  const dl=daysLeft(), ex=pdate(S.exam), m=Math.round(mastery(C)*100);
+  const sure=C.filter(c=>st(c.id).b>=3).length;
+  $("#h-title").textContent= dl>1?("Noch "+dl+" Tage bis zur Prüfung"):dl===1?"Morgen ist Prüfung":dl===0?"Heute ist Prüfung – viel Erfolg":"Die Prüfung liegt hinter dir";
+  $("#h-lead").textContent="Prüfung am "+fmt(ex,{weekday:"long",day:"numeric",month:"long"})+". "+sure+" von "+C.length+" Karten sitzen schon sicher (Fach 3–5).";
+  $("#m-fill").style.width=m+"%";$("#m-txt").textContent="Wissensstand "+m+" %";
+  $("#t-due").textContent=dueCount();$("#t-new").textContent=newQuota();$("#t-done").textContent=S.log[today()]||0;
+  $("#examdate").value=S.exam;
+  // Kasten
+  const boxes=[[],[],[],[],[],[]];for(const c of C)boxes[Math.min(st(c.id).b||0,5)].push(c);
+  $("#faecher").innerHTML=boxes.map(b=>{const show=b.slice(0,b.length?Math.max(1,Math.round(b.length/C.length*14)):0);return `<div class="fach"><div class="stack">${show.map(c=>`<i class="mc" style="--dc:${DECK[c.d].c}"></i>`).join("")}</div><div class="n">${b.length}</div></div>`}).join("");
+  $("#legend").innerHTML=Object.keys(DECK).map(k=>`<span style="--dc:${DECK[k].c}"><i></i>${esc(DECK[k].n)}</span>`).join("");
+  // Themen
+  $("#decks").innerHTML=Object.keys(DECK).map(k=>{const l=C.filter(c=>c.d===k);const p=Math.round(mastery(l)*100);const due=dueCount(l);return `<div class="deckrow" style="--dc:${DECK[k].c}"><a href="#lernen" data-deck="${k}">${esc(DECK[k].n)}</a><div class="bar"><i style="width:${p}%"></i></div><b>${p} %</b></div><div class="small muted" style="margin:-4px 0 4px">${l.length} Karten · ${due} fällig</div>`}).join("");
+  // Aktivität
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+  const mx=Math.max(10,...days.map(d=>S.log[ymd(d)]||0));
+  $("#act").innerHTML=days.map(d=>{const n=S.log[ymd(d)]||0;return `<div><b>${n}</b><i style="height:${Math.round(n/mx*80)}%"></i>${esc(fmt(d,{weekday:"short"}))}</div>`}).join("");
+  // Plan
+  renderPlan();
+}
+function renderPlan(){
+  const dl=daysLeft(), el=$("#plan");
+  if(dl<=0){el.innerHTML=`<li><time>${dl===0?"Heute":"vorbei"}</time><span>${dl===0?"Nur kurz die Prüfungs-Checkliste ansehen, ruhig bleiben.":"Trag einen neuen Termin ein, wenn noch eine Prüfung kommt."}</span></li>`;return}
+  const n=dl, out=[];
+  for(let i=0;i<n;i++){
+    const a=Math.floor(i*PLAN.length/n), b=Math.max(a+1,Math.floor((i+1)*PLAN.length/n));
+    const items=PLAN.slice(a,b);
+    const d=new Date();d.setDate(d.getDate()+i);
+    out.push(`<li class="${i===0?"now":""}"><time>${i===0?"Heute":esc(fmt(d))}</time><span><b>${esc(items.map(x=>x.t).join(" + "))}</b><br><span class="small">${esc(items.map(x=>x.d).join(" "))}</span></span></li>`);
+  }
+  el.innerHTML=out.join("");
+}
+$("#examdate").addEventListener("change",e=>{if(e.target.value){S.exam=e.target.value;save();renderStart()}});
+$("#decks").addEventListener("click",e=>{const a=e.target.closest("[data-deck]");if(a){deckF=a.dataset.deck;mode="mix";sess=null;$("#mode").value="mix";renderChips()}});
+
+/* ---------- ABFRAGEN ---------- */
+let deckF="all",mode="tag",sess=null;
+function renderChips(){
+  const list=[["all","Alle Themen","var(--ink)"]].concat(Object.keys(DECK).map(k=>[k,DECK[k].n,DECK[k].c]));
+  $("#dchips").innerHTML=list.map(x=>`<button class="chip" style="--dc:${x[2]}" data-d="${x[0]}" aria-pressed="${deckF===x[0]}">${esc(x[1])}</button>`).join("");
+}
+$("#dchips").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;deckF=b.dataset.d;renderChips();startSession()});
+$("#mode").addEventListener("change",e=>{mode=e.target.value;startSession()});
+function buildQueue(){
+  const now=Date.now(), p=C.filter(c=>deckF==="all"||c.d===deckF);
+  if(mode==="schwach")return shuffle(p.filter(c=>{const s=st(c.id);return s.n>0&&s.b<=2})).map(c=>c.id);
+  if(mode==="mix")return shuffle(p.slice()).map(c=>c.id);
+  const due=shuffle(p.filter(c=>{const s=st(c.id);return s.b>0&&s.d<=now}));
+  // neue Karten: reihum über Themen, innerhalb eines Themas in Lernreihenfolge
+  const groups={};for(const c of p)if(!st(c.id).b)(groups[c.d]=groups[c.d]||[]).push(c);
+  const fr=[];const keys=Object.keys(groups);let more=true;while(more){more=false;for(const k of keys){if(groups[k].length){fr.push(groups[k].shift());more=true}}}
+  const fresh=fr.slice(0,newQuota());
+  const q=[];while(due.length||fresh.length){if(due.length)q.push(due.shift());if(fresh.length)q.push(fresh.shift())}
+  return q.map(c=>c.id);
+}
+function startSession(){sess={q:buildQueue(),i:0,done:0,rev:false};renderCard()}
+function renderCard(){
+  const box=$("#qbox");
+  const total=sess?sess.q.length:0;
+  $("#sessprog").style.width=(total?Math.round(sess.i/total*100):0)+"%";
+  $("#sessinfo").textContent=total?("Karte "+Math.min(sess.i+1,total)+" von "+total):"";
+  if(!sess||sess.i>=total){renderEmpty();return}
+  const c=byId[sess.q[sess.i]], s=st(c.id);sess.rev=false;
+  box.innerHTML=`<article class="qc" style="--dc:${DECK[c.d].c}">
+    <span class="reiter">${esc(DECK[c.d].n)}</span>
+    <div class="qmeta"><span>${esc(c.t)}</span><span>${s.b?("Fach "+s.b):"neue Karte"}</span>${s.n?`<span>${s.n}× geübt</span>`:""}</div>
+    <h2 class="qq">${esc(c.q)}</h2>
+    <label class="lbl" for="ans">Deine Antwort aus dem Kopf (Stichpunkte reichen)</label>
+    <textarea id="ans" rows="5" placeholder="Erst selbst abrufen, dann aufdecken …"></textarea>
+    <div class="row"><button class="btn pri" id="reveal">Aufdecken<kbd>Leertaste</kbd></button><button class="btn ghost" id="skip">Später</button></div>
+    <div class="back" id="back" hidden>
+      <h3>Musterantwort</h3>
+      <ul class="ans">${c.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Was hattest du drin? Kernpunkte abhaken</h3>
+      <div class="kp" id="kp">${c.k.map((x,i)=>`<label><input type="checkbox" data-i="${i}"><span>${esc(x)}</span></label>`).join("")}</div>
+      <div class="rate" id="rate"><button data-g="0">Nicht gewusst<kbd>1</kbd></button><button data-g="1">Teilweise<kbd>2</kbd></button><button data-g="2">Gewusst<kbd>3</kbd></button></div>
+      <p class="small muted" id="sugg" style="margin-top:8px">Hake ab, was du hattest – die App schlägt dann eine Bewertung vor.</p>
+    </div></article>`;
+  $("#reveal").addEventListener("click",reveal);
+  $("#skip").addEventListener("click",()=>{sess.q.push(sess.q.splice(sess.i,1)[0]);renderCard()});
+  $("#kp").addEventListener("change",suggest);
+  $("#rate").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)rate(+b.dataset.g)});
+  $("#ans").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();reveal()}});
+}
+function reveal(){if(!sess||sess.rev)return;sess.rev=true;$("#back").hidden=false;$("#reveal").hidden=true;$("#skip").hidden=true;$("#back").scrollIntoView({behavior:"smooth",block:"start"})}
+function suggest(){
+  const all=[...document.querySelectorAll("#kp input")], n=all.filter(x=>x.checked).length, r=n/all.length;
+  const g=r>=0.8?2:r>=0.4?1:0, names=["Nicht gewusst","Teilweise","Gewusst"];
+  document.querySelectorAll("#rate button").forEach(b=>b.classList.toggle("sug",+b.dataset.g===g));
+  $("#sugg").textContent="Vorschlag nach Kernpunkten: "+names[g]+" ("+n+" von "+all.length+"). Du entscheidest.";
+}
+function rate(g){
+  if(!sess||!sess.rev)return;
+  const id=sess.q[sess.i], c=Object.assign({},st(id)), now=Date.now();
+  if(!c.b)c.f=today();
+  if(g===2)c.b=c.b?Math.min(5,c.b+1):2;
+  else if(g===1)c.b=Math.max(1,c.b||1);
+  else c.b=1;
+  c.d=now+(g===1?(c.b<=1?INT[1]:DAY):INT[c.b]);
+  c.n=(c.n||0)+1;c.g=g;c.t=now;S.cards[id]=c;
+  const td=today();S.log[td]=(S.log[td]||0)+1;
+  if(g===0&&mode==="tag"){const pos=Math.min(sess.q.length,sess.i+4);sess.q.splice(pos,0,id)}
+  sess.i++;sess.done++;save();renderCard();window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderEmpty(){
+  const now=Date.now();let next=Infinity;for(const c of C){const s=st(c.id);if(s.b>0&&s.d>now)next=Math.min(next,s.d)}
+  const nx=isFinite(next)?(next-now<DAY&&new Date(next).getDate()===new Date().getDate()?"heute um "+new Date(next).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):fmt(new Date(next))):"–";
+  const msg=mode==="tag"?"Tagesziel geschafft.":mode==="schwach"?"Gerade keine schwachen Karten in dieser Auswahl.":"Durchgang beendet.";
+  $("#qbox").innerHTML=`<div class="empty"><h2>${esc(msg)}</h2><p class="muted">${sess&&sess.done?esc(sess.done+" Karten in diesem Durchgang. "):""}Nächste fällige Karte: ${esc(nx)}.</p>
+  <div class="row" style="justify-content:center"><button class="btn" data-m="schwach">Schwächen üben</button><button class="btn" data-m="mix">Alles gemischt</button><a class="btn ghost" href="#faelle">Prüfungsfall üben</a></div></div>`;
+  $("#qbox").querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.m;$("#mode").value=mode;startSession()}));
+}
+document.addEventListener("keydown",e=>{
+  if($("#v-lernen").hidden||!sess)return;
+  const tag=(e.target.tagName||"").toLowerCase();if(tag==="textarea"||tag==="input"||tag==="select")return;
+  if(e.target.closest&&e.target.closest("button,a")&&(e.key===" "||e.key==="Enter"))return;
+  if(!sess.rev&&(e.key===" "||e.key==="Enter")&&$("#reveal")){e.preventDefault();reveal()}
+  else if(sess.rev&&["1","2","3"].includes(e.key)){rate(+e.key-1)}
+});
+
+/* ---------- OPERATOREN ---------- */
+let afbF="all";
+function renderOps(){
+  $("#afbchips").innerHTML=[["all","Alle"],["I","AFB I"],["II","AFB II"],["III","AFB III"]].map(x=>`<button class="chip" data-a="${x[0]}" aria-pressed="${afbF===x[0]}">${x[1]}</button>`).join("");
+  const q=($("#opsearch").value||"").trim().toLowerCase();
+  const list=OPS.filter(o=>(afbF==="all"||o.a.split("–").includes(afbF))&&(!q||o.o.toLowerCase().includes(q)));
+  $("#opgrid").innerHTML=list.length?list.map(o=>`<article class="op"><h3>${esc(o.o)}<span>AFB ${esc(o.a)}</span></h3><p>${esc(o.d)}</p><ol>${o.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p class="say">${esc(o.y)}</p><p class="ex"><b>Beispiel:</b> ${esc(o.x)}</p></article>`).join(""):`<p class="muted">Kein Operator gefunden.</p>`;
+}
+$("#afbchips").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b){afbF=b.dataset.a;renderOps()}});
+$("#opsearch").addEventListener("input",renderOps);
+
+/* ---------- FÄLLE ---------- */
+function caseScore(cs){const st2=S.cases[cs.id]||{};let got=0,tot=0;cs.tasks.forEach((t,j)=>{tot+=t.p.length;got+=((st2.p||{})[j]||[]).length});return {got,tot,seen:Object.keys(st2.p||{}).length}}
+function scoreLabel(cs){const s=caseScore(cs);if(!s.seen)return "noch nicht bewertet";return s.got+" / "+s.tot+" Punkte · "+Math.round(s.got/s.tot*100)+" %"}
+function renderCases(){
+  $("#cases").innerHTML=CASES.map((cs,i)=>`<details class="case"${i===0?" open":""}><summary><span class="cn">Fall ${i+1}</span><b>${esc(cs.title)}</b><span class="small muted">${esc(cs.tags)}</span><span class="cs" id="cs-${cs.id}">${esc(scoreLabel(cs))}</span></summary><div class="inner">
+  <p class="sit">${esc(cs.sit)}</p>
+  <ol class="tasks">${cs.tasks.map((t,j)=>`<li class="task"><div class="th"><span class="opc ${t.a.indexOf("III")===0?"a3":t.a==="I"?"a1":""}">${esc(t.op)}</span><span class="small muted">AFB ${esc(t.a)}</span></div>
+    <p>${esc(t.x)}</p>
+    <textarea rows="5" data-c="${cs.id}" data-t="${j}" aria-label="Antwort zu Aufgabe ${j+1}" placeholder="Gliederung oder Antwort …"></textarea>
+    <div class="row"><button class="btn ghost" data-eh="${cs.id}-${j}">Erwartungshorizont zeigen</button></div>
+    <div class="ehb" id="eh-${cs.id}-${j}" hidden>${t.p.map((p,k)=>`<label><input type="checkbox" data-c="${cs.id}" data-t="${j}" data-k="${k}"><span>${esc(p)}</span></label>`).join("")}<p class="pts" id="pt-${cs.id}-${j}"></p></div>
+  </li>`).join("")}</ol></div></details>`).join("");
+  for(const cs of CASES){const s2=S.cases[cs.id]||{};cs.tasks.forEach((t,j)=>{
+    const ta=document.querySelector(`textarea[data-c="${cs.id}"][data-t="${j}"]`);if(ta)ta.value=((s2.ans||{})[j])||"";
+    const got=((s2.p||{})[j]);if(got){got.forEach(k=>{const cb=document.querySelector(`input[data-c="${cs.id}"][data-t="${j}"][data-k="${k}"]`);if(cb)cb.checked=true});$("#eh-"+cs.id+"-"+j).hidden=false;ptText(cs,j)}
+  })}
+}
+function ptText(cs,j){const s2=S.cases[cs.id]||{};const got=((s2.p||{})[j]||[]).length;$("#pt-"+cs.id+"-"+j).textContent=got+" von "+cs.tasks[j].p.length+" Punkten"}
+let aTimer=null;
+$("#cases").addEventListener("input",e=>{const ta=e.target.closest("textarea[data-c]");if(!ta)return;const id=ta.dataset.c,j=ta.dataset.t;S.cases[id]=S.cases[id]||{};S.cases[id].ans=S.cases[id].ans||{};S.cases[id].ans[j]=ta.value;clearTimeout(aTimer);aTimer=setTimeout(saveLocal,600)});
+$("#cases").addEventListener("click",e=>{const b=e.target.closest("[data-eh]");if(!b)return;const el=$("#eh-"+b.dataset.eh);el.hidden=!el.hidden;b.textContent=el.hidden?"Erwartungshorizont zeigen":"Erwartungshorizont ausblenden"});
+$("#cases").addEventListener("change",e=>{const cb=e.target.closest("input[data-k]");if(!cb)return;const id=cb.dataset.c,j=cb.dataset.t;const cs=CASES.find(x=>x.id===id);
+  const ks=[...document.querySelectorAll(`input[data-c="${id}"][data-t="${j}"][data-k]`)].filter(x=>x.checked).map(x=>+x.dataset.k);
+  S.cases[id]=S.cases[id]||{};S.cases[id].p=Object.assign({},S.cases[id].p||{});S.cases[id].p[j]=ks;S.cases[id].t=Date.now();save();ptText(cs,+j);$("#cs-"+id).textContent=scoreLabel(cs)});
+
+/* ---------- STRATEGIE ---------- */
+$("#tpl").textContent=TPL;
+$("#copytpl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(TPL);$("#copymsg").textContent="Kopiert."}catch(e){$("#copymsg").textContent="Kopieren ging nicht – Text unten markieren."}});
+
+/* ---------- ABLAUF ---------- */
+function renderChecks(){
+  $("#checks").innerHTML=CHECK.map(g=>`<h2 style="margin-top:20px">${esc(g.g)}</h2><ul class="cl">${g.i.map(x=>`<li><label><input type="checkbox" data-ck="${x[0]}"${S.checks[x[0]]?" checked":""}><span>${esc(x[1])}</span></label></li>`).join("")}</ul>`).join("");
+}
+$("#checks").addEventListener("change",e=>{const cb=e.target.closest("[data-ck]");if(!cb)return;S.checks=Object.assign({},S.checks);if(cb.checked)S.checks[cb.dataset.ck]=1;else delete S.checks[cb.dataset.ck];save()});
+let resetArmed=false;
+$("#reset").addEventListener("click",()=>{
+  if(!resetArmed){resetArmed=true;$("#reset").textContent="Wirklich alles zurücksetzen? Nochmal klicken";$("#resetmsg").textContent="Karten, Fälle und Häkchen werden gelöscht.";setTimeout(()=>{resetArmed=false;$("#reset").textContent="Fortschritt zurücksetzen";$("#resetmsg").textContent=""},6000);return}
+  const ex=S.exam;S=blank();S.exam=ex;S.t=Date.now();saveLocal();queueRemote();backupNow();resetArmed=false;$("#reset").textContent="Fortschritt zurücksetzen";$("#resetmsg").textContent="Zurückgesetzt.";sess=null;renderAll();
+});
+
+/* ---------- Automatische Sicherung (IndexedDB, zusätzlich zu localStorage) ---------- */
+let lastAuto=0,bTimer=null;
+try{lastAuto=+localStorage.getItem(KEY+"-auto")||0}catch(e){}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("lernkartei",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const tx=d.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction("kv","readonly").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function queueBackup(){clearTimeout(bTimer);bTimer=setTimeout(backupNow,1500)}
+async function backupNow(){
+  try{
+    const data=JSON.parse(JSON.stringify(S));
+    await idbPut("main",data);
+    let snaps=(await idbGet("snaps"))||[];const d=today();
+    snaps=snaps.filter(s=>s&&s.d!==d);snaps.push({d:d,data:data});snaps=snaps.slice(-7);
+    await idbPut("snaps",snaps);
+    lastAuto=Date.now();try{localStorage.setItem(KEY+"-auto",String(lastAuto))}catch(e){}
+    if(!ART)setSync("Automatisch gesichert um "+new Date(lastAuto).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}));
+    renderBackup();
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&bTimer){clearTimeout(bTimer);backupNow()}});
+(async()=>{
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+  try{
+    const b=await idbGet("main");
+    if(b&&b.v===1&&(!hadLocal||(b.t||0)>(S.t||0))){merge(b);renderAll();if(!hadLocal&&Object.keys(b.cards||{}).length)showMsg("Lernstand aus der automatischen Sicherung wiederhergestellt.")}
+  }catch(e){}
+})();
+
+/* ---------- Sicherungsdatei und Code ---------- */
+function showMsg(t){const el=$("#bk-msg");if(el)el.textContent=t;const bn=$("#banner");if(bn&&!bn.dataset.upd){bn.textContent=t;bn.hidden=false;clearTimeout(showMsg.t);showMsg.t=setTimeout(()=>{if(!bn.dataset.upd)bn.hidden=true},5000)}}
+function exportText(){return JSON.stringify(Object.assign({app:"lernkartei-lf2-lf4",version:APP_VERSION,exportiert:new Date().toISOString()},S))}
+function markExport(){S.exp=Date.now();saveLocal();queueRemote();queueBackup();renderBackup()}
+async function copyCode(){
+  const txt=exportText();
+  try{await navigator.clipboard.writeText(txt);markExport();showMsg("Sicherungscode kopiert. Füge ihn z. B. in eine Notiz ein.")}
+  catch(e){$("#bk-code").value=txt;$("#bk-code").select();markExport();showMsg("Kopieren ging nicht automatisch – der Code steht im Feld, bitte markieren und kopieren.")}
+}
+async function saveFile(){
+  const txt=exportText(), name="Lernkartei Sicherung "+today()+".json";
+  try{
+    const f=new File([txt],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});markExport();showMsg("Sicherungsdatei gespeichert.");return}
+  }catch(e){if(e&&e.name==="AbortError"){showMsg("Speichern abgebrochen.");return}}
+  if(!ART){
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();markExport();showMsg("Sicherungsdatei heruntergeladen.");return}catch(e){}
+  }
+  copyCode();
+}
+function importText(txt){
+  let r;try{r=JSON.parse(String(txt).trim())}catch(e){showMsg("Das ist kein gültiger Sicherungscode.");return}
+  if(!r||r.v!==1||typeof r.cards!=="object"){showMsg("Das ist kein gültiger Sicherungscode.");return}
+  merge(r);S.t=Math.max(S.t||0,Date.now());saveLocal();queueRemote();backupNow();sess=null;renderAll();
+  showMsg("Sicherung geladen: "+Object.keys(S.cards).length+" Karten mit Lernstand. Bei Unterschieden gilt jeweils der neuere Stand.");
+}
+$("#bk-save").addEventListener("click",saveFile);
+$("#bk-copy").addEventListener("click",copyCode);
+$("#bk-paste").addEventListener("click",()=>{const v=$("#bk-code").value;if(v.trim())importText(v);else showMsg("Bitte zuerst einen Code einfügen.")});
+$("#bk-load").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>importText(rd.result);rd.onerror=()=>showMsg("Datei konnte nicht gelesen werden.");rd.readAsText(f);e.target.value=""});
+function ago(t){if(!t)return "noch nie";const d=Math.floor((pdate(today())-pdate(ymd(new Date(t))))/DAY);const hm=new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});return d<=0?"heute um "+hm:d===1?"gestern um "+hm:"vor "+d+" Tagen"}
+function renderBackup(){
+  const a=$("#bk-status"),f=$("#bk-file"),h=$("#bkhint"),v=$("#appver");
+  if(a)a.textContent="Automatische Sicherung auf diesem Gerät: "+ago(lastAuto)+".";
+  if(f)f.textContent="Letzte Sicherungsdatei oder letzter Code: "+ago(S.exp)+".";
+  if(v)v.textContent="Version "+APP_VERSION+(ART?" · Online-Version":" · installierte Version");
+  if(h){const many=Object.keys(S.cards).length>=10, old=Date.now()-(S.exp||0)>3*DAY;
+    if(!ART&&many&&old){h.innerHTML='Letzte Sicherungsdatei: '+esc(ago(S.exp))+'. <a href="#ablauf" style="color:#fff;font-weight:700">Jetzt sichern</a>';h.hidden=false}else h.hidden=true}
+  updStatus();
+}
+
+/* ---------- Offline und Updates (Service Worker, nur installierte Version) ---------- */
+let swReg=null,newSW=null,wantReload=false;
+const SECURE=location.protocol==="https:"||location.hostname==="localhost";
+function updStatus(){
+  const el=$("#up-status");if(!el)return;
+  if(ART){el.textContent="Du nutzt die Online-Version: Sie ist immer aktuell, braucht aber Internet. Offline geht die installierte Version auf dem Home-Bildschirm.";return}
+  if(!("serviceWorker" in navigator)||!SECURE){el.textContent="Offline-Speicherung ist hier nicht verfügbar. Öffne die App über ihre Internetadresse (https).";return}
+  el.textContent=navigator.serviceWorker.controller?"Offline bereit: Die App läuft auch ohne Internet. Updates kommen, sobald du online bist.":"Noch nicht offline gespeichert: Öffne die App einmal mit Internet vom Home-Bildschirm aus und schließe sie dann.";
+}
+function showUpdate(){
+  const b=$("#banner");b.dataset.upd="1";b.innerHTML='Neue Version der Lernkartei verfügbar. Dein Lernstand bleibt erhalten. <button class="btn" id="doupd">Jetzt aktualisieren</button>';b.hidden=false;
+  $("#doupd").addEventListener("click",async()=>{await backupNow();wantReload=true;if(newSW)newSW.postMessage("skip");else location.reload()});
+}
+if(!ART&&"serviceWorker" in navigator&&SECURE){
+  (async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js");swReg=reg;
+      const watch=w=>w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller){newSW=w;showUpdate()}});
+      if(reg.waiting&&navigator.serviceWorker.controller){newSW=reg.waiting;showUpdate()}
+      if(reg.installing)watch(reg.installing);
+      reg.addEventListener("updatefound",()=>{if(reg.installing)watch(reg.installing)});
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{updStatus();if(wantReload){wantReload=false;location.reload()}});
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reg.update().catch(()=>{})});
+      navigator.serviceWorker.ready.then(updStatus);
+    }catch(e){}
+    updStatus();
+  })();
+}
+$("#up-check").addEventListener("click",async()=>{
+  if(ART){showMsg("Die Online-Version ist immer auf dem neuesten Stand.");return}
+  if(!swReg){showMsg("Updates gibt es nur in der installierten Version.");return}
+  if(!navigator.onLine){showMsg("Du bist offline. Updates werden geladen, sobald du wieder Internet hast.");return}
+  showMsg("Suche nach Updates …");
+  try{await swReg.update()}catch(e){}
+  setTimeout(()=>{if(!newSW)showMsg("Du hast die neueste Version ("+APP_VERSION+").")},2500);
+});
+
+/* ---------- Routing ---------- */
+const VIEWS=["start","lernen","operatoren","faelle","strategie","ablauf"];
+function route(){
+  let h=location.hash.slice(1);if(!VIEWS.includes(h))h="start";
+  for(const v of VIEWS)document.getElementById("v-"+v).hidden=(v!==h);
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));
+  if(h==="start")renderStart();
+  if(h==="lernen"&&!sess){renderChips();startSession()}
+  window.scrollTo(0,0);
+}
+function renderAll(){renderStart();renderChips();renderOps();renderCases();renderChecks();renderBackup();if(sess&&!$("#v-lernen").hidden&&!sess.rev)renderCard()}
+window.addEventListener("hashchange",route);
+renderAll();route();
+}
+</script>
+</body>
+</html>

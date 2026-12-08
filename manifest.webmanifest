@@ -1,0 +1,16 @@
+{
+  "name": "Lernkartei LF 2 + LF 4",
+  "short_name": "Lernkartei",
+  "description": "Prüfungsvorbereitung Erzieherausbildung: Konflikte, Sprache 2–4 Jahre, Operatoren, Handlungsstrategie",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d4cba",
+  "theme_color": "#1d4cba",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
